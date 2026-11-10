@@ -84,7 +84,7 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
         <div className="ui-frag !w-full !p-0" data-ui data-reveal style={{ display: "block" }}>
           <div className="flex items-center justify-between px-5 py-3.5">
             <p className="text-[16px] text-[var(--muted)]">{t.demo.datasetLabel}</p>
-            <span className="rounded-full bg-[var(--surface-2)] px-2.5 py-1 text-[15px] font-semibold text-[var(--ink)]">
+            <span className="text-[15px] tabular-nums text-[var(--muted)]">
               {remaining} {t.demo.remaining}
             </span>
           </div>
@@ -97,10 +97,10 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
             )}
             {entries.map((entry, i) => (
               <div key={i} className="space-y-3">
-                <div className="ml-auto max-w-[85%] rounded-2xl rounded-br-md bg-[var(--surface-2)] px-4 py-3 text-[16px] text-[var(--ink)]">
+                <div className="border-b border-[var(--surface-2)] pb-3 text-[16px] text-[var(--ink)]">
                   {entry.question}
                 </div>
-                <div className={`max-w-[92%] rounded-2xl rounded-bl-md border p-4 ${entry.status === "insufficient" ? "border-[#4d442c] bg-[#332d1f]" : "border-accent-500/30 bg-[var(--surface)]"}`}>
+                <div className={`rounded-xl border p-5 ${entry.status === "insufficient" ? "border-[#4d442c] bg-[#332d1f]" : "border-[var(--surface-2)] bg-[var(--surface)]"}`}>
                   <p className="text-[16px] text-[var(--muted)]">{t.demo.answerLabel}</p>
                   {entry.status === "insufficient" && (
                     <p className="mt-1 text-[16px] font-semibold text-[#e3c788]">{t.demo.insufficientTitle}</p>
@@ -118,11 +118,11 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
                               onClick={() => setOpenCitation(open ? null : key)}
                               aria-expanded={open}
                             >
-                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-600 text-[13px] font-bold text-[var(--ink)]">
+                              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded bg-[var(--accent)] text-[12px] font-medium tabular-nums text-[var(--accent-ink)]">
                                 {c.n}
                               </span>
                               <span className="flex-1 font-medium">{c.docTitle}{c.section ? ` · ${c.section}` : ""} · v{c.versionNo}</span>
-                              <span className="font-semibold text-accent-600">{open ? t.demo.hidePassage : t.demo.openPassage}</span>
+                              <span className="font-medium text-accent-400">{open ? t.demo.hidePassage : t.demo.openPassage}</span>
                             </button>
                             {open && (
                               <p className="border-t border-[var(--surface-2)] bg-[var(--surface)] px-3.5 py-3 text-[16px] leading-relaxed text-[var(--muted)]" /* taste-skill-ignore hairline: inside the product chat fragment */>
@@ -138,10 +138,8 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
               </div>
             ))}
             {busy && (
-              <div className="max-w-[60%] space-y-2 rounded-2xl rounded-bl-md border border-[var(--surface-2)] bg-[var(--bg)] p-4">
-                <div className="h-3 w-3/4 animate-pulse rounded bg-ink-300/40" />
-                <div className="h-3 w-1/2 animate-pulse rounded bg-ink-300/40" />
-                <p className="pt-1 text-[16px] text-[var(--muted)]">{t.demo.asking}</p>
+              <div className="rounded-xl border border-[var(--surface-2)] bg-[var(--bg)] p-4">
+                <p className="text-[16px] text-[var(--muted)]" role="status">{t.demo.asking}</p>
               </div>
             )}
             <div ref={bottomRef} />
@@ -206,7 +204,7 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
           </ul>
         </div>
         <div className="rounded-2xl bg-[var(--surface)] p-5" data-reveal style={{ ["--reveal-delay" as string]: "240ms" }}>
-          <h2 className="font-bold text-[var(--ink)]">{t.demo.disclaimerTitle}</h2>
+          <h2 className="font-medium text-[var(--ink)]">{t.demo.disclaimerTitle}</h2>
           <p className="mt-2 text-[16px] leading-relaxed text-[var(--muted)]">{t.demo.disclaimerBody}</p>
         </div>
       </aside>

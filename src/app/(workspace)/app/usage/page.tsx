@@ -34,60 +34,67 @@ export default async function UsagePage() {
   const stateLabels = u.states as Record<string, string>;
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{u.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{u.subtitle}</p>
-
-      <section className="card mt-8 p-6">
-        <h2 className="font-bold text-navy-900">{u.allowanceTitle}</h2>
-        <p className="mt-3 text-3xl font-bold text-navy-900">
-          {ent.used}
-          <span className="text-lg font-medium text-ink-500"> / {ent.allowance}</span>
-        </p>
-        <div className="mt-3 h-2.5 rounded-full bg-line" role="progressbar" aria-valuenow={pct(ent.used, ent.allowance)} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-2.5 rounded-full bg-accent-500 transition-all" style={{ width: `${pct(ent.used, ent.allowance)}%` }} />
+    <div className="app-page">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{u.title}</h1>
+          <p className="app-subtitle">{u.subtitle}</p>
         </div>
-        <dl className="mt-4 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div><dt className="text-ink-500">{u.used}</dt><dd className="font-semibold text-ink-900">{ent.used}</dd></div>
-          <div><dt className="text-ink-500">{u.reserved}</dt><dd className="font-semibold text-ink-900">{ent.reserved}</dd></div>
-          <div><dt className="text-ink-500">{u.remaining}</dt><dd className="font-semibold text-ink-900">{ent.remaining}</dd></div>
-          <div><dt className="text-ink-500">{u.resetDate}</dt><dd className="font-semibold text-ink-900">{ent.resetDate ? ent.resetDate.slice(0, 10) : "—"}</dd></div>
-        </dl>
-      </section>
+      </header>
 
-      <section className="card mt-6 p-6">
-        <h2 className="font-bold text-navy-900">{u.concurrencyTitle}</h2>
-        <p className="mt-2 text-sm text-ink-700">
-          {inFlight.n} {u.concurrencyUsed} · {t.pricing.concurrencyLabel}: {ent.limits.concurrency}
-        </p>
-      </section>
+      <div className="usage-overview">
+        <section className="card app-card">
+          <h2 className="app-section-title">{u.allowanceTitle}</h2>
+          <p className="usage-figure">
+            {ent.used}
+            <span className="text-xl text-ink-500"> / {ent.allowance}</span>
+          </p>
+          <div className="app-progress" role="progressbar" aria-valuenow={pct(ent.used, ent.allowance)} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ width: `${pct(ent.used, ent.allowance)}%` }} />
+          </div>
+          <dl className="mt-5 grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+            <div><dt className="app-meta">{u.used}</dt><dd className="mt-1 font-medium tabular-nums text-ink-900">{ent.used}</dd></div>
+            <div><dt className="app-meta">{u.reserved}</dt><dd className="mt-1 font-medium tabular-nums text-ink-900">{ent.reserved}</dd></div>
+            <div><dt className="app-meta">{u.remaining}</dt><dd className="mt-1 font-medium tabular-nums text-ink-900">{ent.remaining}</dd></div>
+            <div><dt className="app-meta">{u.resetDate}</dt><dd className="mt-1 font-medium text-ink-900">{ent.resetDate ? ent.resetDate.slice(0, 10) : "—"}</dd></div>
+          </dl>
+        </section>
 
-      <section className="card mt-6 p-6">
-        <h2 className="font-bold text-navy-900">{u.ledgerTitle}</h2>
+        <section className="card app-card">
+          <h2 className="app-section-title">{u.concurrencyTitle}</h2>
+          <p className="usage-figure">{inFlight.n}<span className="text-xl text-ink-500"> / {ent.limits.concurrency}</span></p>
+          <p className="app-meta mt-2">
+            {u.concurrencyUsed} · {t.pricing.concurrencyLabel}
+          </p>
+        </section>
+      </div>
+
+      <section className="card app-card mt-6">
+        <h2 className="app-section-title">{u.ledgerTitle}</h2>
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="app-table">
             <thead>
-              <tr className="border-b border-line text-left text-ink-500">
-                <th className="py-2 pr-4 font-semibold">{u.ledgerRequest}</th>
-                <th className="py-2 pr-4 font-semibold">{u.ledgerState}</th>
-                <th className="py-2 pr-4 font-semibold">{u.ledgerReason}</th>
-                <th className="py-2 font-semibold">{u.ledgerWhen}</th>
+              <tr>
+                <th>{u.ledgerRequest}</th>
+                <th>{u.ledgerState}</th>
+                <th>{u.ledgerReason}</th>
+                <th>{u.ledgerWhen}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {ledger.length === 0 && (
-                <tr><td colSpan={4} className="py-4 text-center text-ink-500">{t.app.admin.noRecords}</td></tr>
+                <tr><td colSpan={4} className="text-center text-ink-500">{t.app.admin.noRecords}</td></tr>
               )}
               {ledger.map((r) => (
                 <tr key={r.request_id}>
-                  <td className="py-2.5 pr-4 font-mono text-xs text-ink-700">{r.request_id.slice(0, 14)}…</td>
-                  <td className="py-2.5 pr-4">
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${r.state === "settled" ? "bg-green-100 text-green-800" : r.state === "released" ? "bg-ink-300/30 text-ink-700" : "bg-amber-100 text-amber-800"}`}>
+                  <td className="font-mono text-xs">{r.request_id.slice(0, 14)}…</td>
+                  <td>
+                    <span className={r.state === "settled" ? "status status--ready" : r.state === "released" ? "status status--neutral" : "status status--pending"}>
                       {stateLabels[r.state] ?? r.state}
                     </span>
                   </td>
-                  <td className="py-2.5 pr-4 text-xs text-ink-500">{r.reason ?? "—"}</td>
-                  <td className="py-2.5 text-xs text-ink-500">{formatDateTime(r.created_at, locale)}</td>
+                  <td className="app-meta">{r.reason ?? "—"}</td>
+                  <td className="app-meta whitespace-nowrap">{formatDateTime(r.created_at, locale)}</td>
                 </tr>
               ))}
             </tbody>
@@ -96,19 +103,19 @@ export default async function UsagePage() {
         <a
           href={`data:text/csv;charset=utf-8,${encodeURIComponent(csvRows)}`}
           download="stargazer-usage-ledger.csv"
-          className="btn-secondary mt-4"
+          className="btn-secondary mt-5"
         >
           {u.exportCta}
         </a>
       </section>
 
       <section className="mt-6 grid gap-6 md:grid-cols-2">
-        <div className="card p-6">
-          <h2 className="font-bold text-navy-900">{u.definitionTitle}</h2>
+        <div className="card app-card">
+          <h2 className="app-section-title">{u.definitionTitle}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">{u.definitionBody}</p>
         </div>
-        <div className="card p-6">
-          <h2 className="font-bold text-navy-900">{u.costTitle}</h2>
+        <div className="card app-card">
+          <h2 className="app-section-title">{u.costTitle}</h2>
           <p className="mt-2 text-sm leading-relaxed text-ink-700">{u.costBody}</p>
         </div>
       </section>

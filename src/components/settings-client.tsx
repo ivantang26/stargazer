@@ -44,18 +44,22 @@ export default function SettingsClient({
   }
 
   return (
-    <div className="mx-auto max-w-3xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{s.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{s.subtitle}</p>
+    <div className="app-page app-page--reading">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{s.title}</h1>
+          <p className="app-subtitle">{s.subtitle}</p>
+        </div>
+      </header>
 
       {notice && (
-        <p className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === "ok" ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
+        <p className={`app-notice ${notice.kind === "ok" ? "text-ink-700" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
           {notice.text}
         </p>
       )}
 
-      <section className="card mt-8 p-6">
-        <h2 className="font-bold text-navy-900">{s.profileTitle}</h2>
+      <section className="card app-card app-section">
+        <h2 className="app-section-title">{s.profileTitle}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="st-name" className="label">{s.displayName}</label>
@@ -85,8 +89,8 @@ export default function SettingsClient({
         </button>
       </section>
 
-      <section className="card mt-6 p-6">
-        <h2 className="font-bold text-navy-900">{s.passwordTitle}</h2>
+      <section className="card app-card app-section">
+        <h2 className="app-section-title">{s.passwordTitle}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="st-cpw" className="label">{s.currentPassword}</label>
@@ -110,8 +114,8 @@ export default function SettingsClient({
       </section>
 
       {isOwner && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{s.workspaceTitle}</h2>
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{s.workspaceTitle}</h2>
           <div className="mt-4 flex flex-wrap items-end gap-3">
             <div className="min-w-[240px] flex-1">
               <label htmlFor="st-org" className="label">{s.workspaceName}</label>
@@ -119,40 +123,38 @@ export default function SettingsClient({
             </div>
             <button
               className="btn-secondary"
-              onClick={() => void call("/api/orgs/settings", { action: "rename", name: orgName }, "✓")}
+              onClick={() => void call("/api/orgs/settings", { action: "rename", name: orgName }, t.common.changesSaved)}
             >
               {s.renameWorkspace}
             </button>
           </div>
-          <div className="mt-6 border-t border-line pt-5">
-            <h3 className="text-sm font-bold text-red-700">{s.deleteTitle}</h3>
-            <p className="mt-1 text-xs text-ink-700">{s.deleteBody}</p>
+          <div className="mt-6 border-t border-line pt-6">
+            <h3 className="text-sm font-medium text-red-800">{s.deleteTitle}</h3>
+            <p className="app-meta mt-2">{s.deleteBody}</p>
             {deletionStatus === "complete" ? (
-              <p className="mt-3 rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-800">{s.deletionComplete}</p>
+              <p className="app-notice text-ink-700">{s.deletionComplete}</p>
             ) : deletionStatus ? (
-              <div className="mt-3 space-y-2">
-                <p className="text-sm font-semibold text-amber-800">{s.deletionProgressTitle}</p>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={`h-2.5 w-2.5 rounded-full ${deletionProgress.subscription_canceled === "done" ? "bg-green-500" : "bg-amber-400"}`} />
+              <div className="mt-4 space-y-2">
+                <p className="text-sm font-medium text-amber-900">{s.deletionProgressTitle}</p>
+                <p className={`status ${deletionProgress.subscription_canceled === "done" ? "status--ready" : "status--pending"}`}>
                   {s.subscriptionCanceled}: {deletionProgress.subscription_canceled ?? "pending"}
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className={`h-2.5 w-2.5 rounded-full ${deletionProgress.content_deleted === "done" ? "bg-green-500" : "bg-amber-400"}`} />
+                </p>
+                <p className={`status ${deletionProgress.content_deleted === "done" ? "status--ready" : "status--pending"}`}>
                   {s.contentDeleted}: {deletionProgress.content_deleted ?? "pending"}
-                </div>
+                </p>
               </div>
             ) : (
               <>
-                <button className="btn-danger mt-3" onClick={() => setDeleteOpen(true)}>{s.deleteCta}</button>
+                <button className="btn-danger mt-4" onClick={() => setDeleteOpen(true)}>{s.deleteCta}</button>
                 {deleteOpen && (
-                  <div className="mt-4 rounded-xl border border-red-200 bg-red-50/50 p-4">
-                    <p className="font-semibold text-red-800">{s.deleteConfirmTitle}</p>
-                    <p className="mt-1 text-sm text-ink-700">{s.deleteConfirmBody}</p>
-                    <div className="mt-3 max-w-xs">
+                  <div className="mt-4 rounded-lg border border-red-200 bg-red-50/50 p-4">
+                    <p className="text-sm font-medium text-red-800">{s.deleteConfirmTitle}</p>
+                    <p className="mt-2 text-sm text-ink-700">{s.deleteConfirmBody}</p>
+                    <div className="mt-4 max-w-xs">
                       <label htmlFor="del-pw" className="label">{s.deletePasswordLabel}</label>
                       <input id="del-pw" type="password" value={deletePw} onChange={(e) => setDeletePw(e.target.value)} className="input" autoComplete="current-password" />
                     </div>
-                    <div className="mt-4 flex gap-3">
+                    <div className="mt-4 flex flex-wrap gap-3">
                       <button
                         className="btn-danger"
                         disabled={!deletePw}
@@ -176,9 +178,9 @@ export default function SettingsClient({
         </section>
       )}
 
-      <section className="card mt-6 p-6">
-        <h2 className="font-bold text-navy-900">{s.exportTitle}</h2>
-        <p className="mt-1 text-sm text-ink-700">{s.exportBody}</p>
+      <section className="card app-card app-section">
+        <h2 className="app-section-title">{s.exportTitle}</h2>
+        <p className="mt-2 text-sm text-ink-700">{s.exportBody}</p>
         <a href="/api/orgs/export" className="btn-secondary mt-4">{s.exportCta}</a>
       </section>
     </div>

@@ -88,64 +88,61 @@ export default function BillingClient({
   }
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{b.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{b.subtitle}</p>
-
+    <>
       {result?.kind === "pending" && (
-        <div className="mt-6 rounded-xl border border-amber-300 bg-amber-50 p-5">
-          <p className="font-semibold text-amber-900">{b.pendingTitle}</p>
-          <p className="mt-1 text-sm text-amber-800">{b.pendingBody}</p>
+        <div className="app-notice app-section border-amber-300 bg-amber-50 text-amber-900" role="status">
+          <p className="font-medium">{b.pendingTitle}</p>
+          <p className="mt-1 text-amber-800">{b.pendingBody}</p>
           <p className="mt-2 text-xs text-amber-700">{b.delayedNote}</p>
         </div>
       )}
       {result?.kind === "failed" && (
-        <div className="mt-6 rounded-xl border border-red-200 bg-red-50 p-5">
-          <p className="font-semibold text-red-800">{b.failedTitle}</p>
-          <p className="mt-1 text-sm text-red-700">{b.failedBody}</p>
+        <div className="app-notice app-section border-red-200 bg-red-50 text-red-800" role="alert">
+          <p className="font-medium">{b.failedTitle}</p>
+          <p className="mt-1 text-red-700">{b.failedBody}</p>
         </div>
       )}
       {result?.kind === "ok" && (
-        <div className="mt-6 rounded-xl border border-green-200 bg-green-50 p-5">
-          <p className="font-semibold text-green-800">✓ {b.entitlementNote}</p>
+        <div className="app-notice app-section border-green-200 bg-green-50 text-green-800" role="status">
+          <p>{b.entitlementNote}</p>
         </div>
       )}
 
       {checkout && (
-        <div className="card mt-6 border-accent-500/40 p-6" role="dialog" aria-label={b.checkoutTitle}>
-          <h2 className="font-bold text-navy-900">{b.checkoutTitle}</h2>
-          <p className="mt-1 text-xs text-ink-500">{b.checkoutNote}</p>
-          <div className="mt-4 rounded-xl border border-line bg-paper p-4 text-sm">
-            <div className="flex justify-between py-1">
-              <span className="text-ink-700">{b.proratedCharge}</span>
-              <span className="font-bold text-navy-900">HKD {checkout.proratedCharge ?? 0}</span>
+        <section className="card app-card app-section border-accent-500/40" role="dialog" aria-label={b.checkoutTitle}>
+          <h2 className="app-section-title">{b.checkoutTitle}</h2>
+          <p className="app-meta mt-1">{b.checkoutNote}</p>
+          <dl className="mt-4 rounded-lg border border-line bg-paper p-4 text-sm">
+            <div className="flex justify-between gap-4 py-1">
+              <dt className="text-ink-700">{b.proratedCharge}</dt>
+              <dd className="font-medium tabular-nums text-ink-900">HKD {checkout.proratedCharge ?? 0}</dd>
             </div>
-            <div className="flex justify-between py-1">
-              <span className="text-ink-700">{b.monthlyAfter}</span>
-              <span className="font-semibold text-ink-900">HKD {checkout.planId === "team" ? 1499 : 499}</span>
+            <div className="flex justify-between gap-4 py-1">
+              <dt className="text-ink-700">{b.monthlyAfter}</dt>
+              <dd className="font-medium tabular-nums text-ink-900">HKD {checkout.planId === "team" ? 1499 : 499}</dd>
             </div>
-          </div>
-          <div className="mt-5 flex flex-wrap gap-3">
+          </dl>
+          <div className="mt-4 flex flex-wrap gap-3">
             <button className="btn-primary" disabled={busy} onClick={() => void pay("pay")}>{b.payNow}</button>
             <button className="btn-secondary" disabled={busy} onClick={() => void pay("delay")}>{b.simulateDelay}</button>
             <button className="btn-secondary" disabled={busy} onClick={() => void pay("fail")}>{b.simulateFail}</button>
             <button className="btn-ghost" disabled={busy} onClick={() => setCheckout(null)}>{t.common.cancel}</button>
           </div>
-        </div>
+        </section>
       )}
 
       {isOwner && (
-        <section className="card mt-8 p-6">
-          <h2 className="font-bold text-navy-900">{b.upgradeTitle}</h2>
-          <p className="mt-1 text-xs text-ink-500">{b.upgradeNote}</p>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{b.upgradeTitle}</h2>
+          <p className="app-meta mt-1">{b.upgradeNote}</p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {checkoutTemplate.map((plan) => (
-              <div key={plan.id} className={`rounded-xl border p-5 ${plan.current ? "border-accent-500 bg-accent-500/5" : "border-line bg-paper"}`}>
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-navy-900">{plan.name}</h3>
-                  {plan.current && <span className="rounded-full bg-navy-900 px-2.5 py-0.5 text-xs font-semibold text-white">{b.currentTag}</span>}
+              <article key={plan.id} className={`rounded-lg border p-5 ${plan.current ? "border-accent-500/40 bg-accent-soft" : "border-line bg-paper"}`}>
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className="font-medium text-ink-900">{plan.name}</h3>
+                  {plan.current && <span className="status status--ready">{b.currentTag}</span>}
                 </div>
-                <p className="mt-1 text-2xl font-bold text-navy-900">HKD {plan.price}<span className="text-sm font-medium text-ink-500">{t.common.perMonth}</span></p>
+                <p className="mt-1 text-2xl font-medium tabular-nums text-ink-900">HKD {plan.price}<span className="text-sm text-ink-500">{t.common.perMonth}</span></p>
                 <button
                   className={plan.current ? "btn-secondary mt-4 w-full" : "btn-primary mt-4 w-full"}
                   disabled={plan.disabled || plan.current || busy}
@@ -153,20 +150,20 @@ export default function BillingClient({
                 >
                   {plan.current ? b.currentTag : `${b.choosePlan} ${plan.name}`}
                 </button>
-              </div>
+              </article>
             ))}
           </div>
-          <div className="mt-5 rounded-xl border border-line bg-paper p-4">
-            <h3 className="text-sm font-bold text-navy-900">{b.businessTitle}</h3>
-            <p className="mt-1 text-xs text-ink-700">{b.businessBody}</p>
-            <Link href={`/${locale}/contact`} className="btn-ghost mt-2 !px-0 text-accent-600 hover:!bg-transparent">{b.businessCta} →</Link>
+          <div className="mt-4 rounded-lg border border-line bg-paper p-4">
+            <h3 className="text-sm font-medium text-ink-900">{b.businessTitle}</h3>
+            <p className="app-meta mt-1">{b.businessBody}</p>
+            <Link href={`/${locale}/contact`} className="mt-2 inline-flex min-h-8 items-center text-sm font-medium text-accent-600 hover:underline">{b.businessCta}</Link>
           </div>
         </section>
       )}
 
       {isOwner && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{b.paymentMethodTitle}</h2>
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{b.paymentMethodTitle}</h2>
           <p className="mt-1 text-sm text-ink-700">{b.paymentMethodBody}</p>
           <div className="mt-4 flex flex-wrap gap-3">
             <button
@@ -198,49 +195,48 @@ export default function BillingClient({
       )}
 
       {events.length > 0 && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{b.webhookTitle}</h2>
-          <p className="mt-1 text-xs text-ink-500">{b.webhookBody}</p>
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-ink-500">
-                  <th className="py-2 pr-4 font-semibold">{b.eventCol}</th>
-                  <th className="py-2 pr-4 font-semibold">{b.typeCol}</th>
-                  <th className="py-2 pr-4 font-semibold">{b.statusCol}</th>
-                  <th className="py-2 font-semibold" />
+        <section className="card app-card app-section overflow-x-auto">
+          <h2 className="app-section-title">{b.webhookTitle}</h2>
+          <p className="app-meta mt-1">{b.webhookBody}</p>
+          <table className="app-table mt-4">
+            <caption className="sr-only">{b.webhookTitle}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{b.eventCol}</th>
+                <th scope="col">{b.typeCol}</th>
+                <th scope="col">{b.statusCol}</th>
+                <th scope="col"><span className="sr-only">{b.redeliver}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.map((e) => (
+                <tr key={e.event_id}>
+                  <td className="font-mono text-xs">{e.event_id.slice(0, 16)}…</td>
+                  <td className="font-mono text-xs text-ink-900">{e.type}</td>
+                  <td>
+                    <span className={`status ${e.status === "processed" ? "status--ready" : e.status === "ignored" ? "status--neutral" : "status--pending"}`}>
+                      {e.status}{e.result ? ` · ${e.result}` : ""}
+                    </span>
+                  </td>
+                  <td>
+                    {isOwner && e.status !== "received" && (
+                      <button
+                        className="btn-ghost text-xs"
+                        onClick={async () => {
+                          await call({ action: "redeliver_event", eventId: e.event_id });
+                          router.refresh();
+                        }}
+                      >
+                        {b.redeliver}
+                      </button>
+                    )}
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {events.map((e) => (
-                  <tr key={e.event_id}>
-                    <td className="py-2.5 pr-4 font-mono text-xs text-ink-700">{e.event_id.slice(0, 16)}…</td>
-                    <td className="py-2.5 pr-4 font-mono text-xs text-ink-900">{e.type}</td>
-                    <td className="py-2.5 pr-4">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${e.status === "processed" ? "bg-green-100 text-green-800" : e.status === "ignored" ? "bg-ink-300/30 text-ink-700" : "bg-amber-100 text-amber-800"}`}>
-                        {e.status}{e.result ? ` · ${e.result}` : ""}
-                      </span>
-                    </td>
-                    <td className="py-2.5">
-                      {isOwner && e.status !== "received" && (
-                        <button
-                          className="btn-ghost !py-1 text-xs"
-                          onClick={async () => {
-                            await call({ action: "redeliver_event", eventId: e.event_id });
-                            router.refresh();
-                          }}
-                        >
-                          {b.redeliver}
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
-    </div>
+    </>
   );
 }

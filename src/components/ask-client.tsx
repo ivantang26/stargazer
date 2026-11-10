@@ -60,10 +60,11 @@ function renderAnswer(text: string, citations: Citation[], onOpen: (c: Citation)
     if (!c) return <span key={i}>{part}</span>;
     return (
       <button
+        type="button"
         key={i}
         onClick={() => onOpen(c)}
         title={`${label} ${n}: ${c.docTitle}`}
-        className="mx-0.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent-600 px-1 text-[11px] font-bold text-white align-super hover:bg-accent-500"
+        className="citation-marker"
         aria-label={`${label} ${n}`}
       >
         {n}
@@ -211,48 +212,48 @@ export default function AskClient(props: AskProps) {
   const lastUserQuestion = [...messages].reverse().find((m) => m.role === "user")?.content ?? lastQuestionRef.current;
 
   return (
-    <div className="flex h-[calc(100vh-64px)] flex-col lg:h-screen lg:flex-row">
-      {/* Conversation list */}
-      <div className="w-full shrink-0 border-b border-line bg-white lg:w-64 lg:overflow-y-auto lg:border-b-0 lg:border-r">
-        <div className="p-3">
+    <div className="ask-shell">
+      <div className="conversation-rail">
+        <div className="conversation-rail__header">
           <button
+            type="button"
             onClick={() => {
               setActiveId(null);
               setMessages([]);
             }}
-            className="btn-secondary w-full !py-2 text-sm"
+            className="btn-secondary w-full"
           >
-            + {a.newConversation}
+            {a.newConversation}
           </button>
-          <p className="mt-2 truncate rounded-lg bg-paper px-3 py-2 text-xs text-ink-500">
-            {a.orgBadge}: <span className="font-semibold text-navy-900">{props.orgName}</span>
+          <p className="app-meta mt-3 truncate">
+            {a.orgBadge}: <span className="font-medium text-ink-900">{props.orgName}</span>
           </p>
         </div>
-        <ul className="px-3 pb-3">
+        <ul className="conversation-list">
           {conversations.map((c) => (
-            <li key={c.id} className="group relative">
-              <button
-                onClick={() => setActiveId(c.id)}
-                className={`w-full truncate rounded-lg px-3 py-2 text-left text-sm ${activeId === c.id ? "bg-navy-900 font-medium text-white" : "text-ink-700 hover:bg-paper"}`}
-              >
+            <li key={c.id} className={`conversation-item ${activeId === c.id ? "is-active" : ""}`}>
+              <button type="button" onClick={() => setActiveId(c.id)} className="conversation-item__open">
                 {c.title}
               </button>
-              <div className="absolute right-1 top-1.5 hidden gap-0.5 group-hover:flex">
-                <button onClick={() => void renameConversation(c.id, c.title)} className="rounded p-1 text-xs text-ink-500 hover:bg-white" title={a.renameConversation}>✎</button>
-                <button onClick={() => void deleteConversation(c.id)} className="rounded p-1 text-xs text-red-400 hover:bg-white" title={a.deleteConversation}>✕</button>
+              <div className="conversation-item__actions">
+                <button type="button" onClick={() => void renameConversation(c.id, c.title)} className="conversation-item__action" title={a.renameConversation}>
+                  {a.renameConversation}
+                </button>
+                <button type="button" onClick={() => void deleteConversation(c.id)} className="conversation-item__action hover:!text-red-700" title={a.deleteConversation}>
+                  {a.deleteConversation}
+                </button>
               </div>
             </li>
           ))}
         </ul>
       </div>
 
-      {/* Chat */}
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="ask-main">
         {(props.trialActive || props.graceActive || props.readOnly) && (
-          <div className={`px-4 py-2.5 text-sm ${props.readOnly ? "bg-amber-100 text-amber-900" : props.graceActive ? "bg-amber-100 text-amber-900" : "bg-accent-500/10 text-navy-900"}`}>
+          <div className={`border-b px-4 py-3 text-sm ${props.readOnly || props.graceActive ? "border-amber-200 bg-amber-50 text-amber-900" : "border-line bg-accent-soft text-ink-900"}`}>
             {props.readOnly ? (
               <>
-                <strong>{a.readOnlyTitle}</strong> — {a.readOnlyBody}
+                <strong className="font-medium">{a.readOnlyTitle}</strong> — {a.readOnlyBody}
               </>
             ) : props.graceActive ? (
               a.graceBanner
@@ -267,7 +268,7 @@ export default function AskClient(props: AskProps) {
               <>
                 <strong>{a.quotaExhaustedTitle}</strong> — {a.quotaExhaustedBody}{" "}
                 {banner.extra?.resetDate ? `(${a.resetsOn} ${String(banner.extra.resetDate).slice(0, 10)})` : null}{" "}
-                <Link href="/app/billing" className="font-semibold underline">{a.upgradeCta}</Link>
+                <Link href="/app/billing" className="font-medium underline">{a.upgradeCta}</Link>
               </>
             ) : banner.kind === "concurrency_limit" ? (
               <><strong>{a.concurrencyTitle}</strong> — {a.concurrencyBody}</>
@@ -277,83 +278,76 @@ export default function AskClient(props: AskProps) {
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-8">
-          <div className="mx-auto max-w-3xl space-y-5">
+        <div className="ask-scroll">
+          <div className="ask-thread">
             {messages.length === 0 && (
-              <div className="rounded-2xl border border-dashed border-line bg-white p-8 text-center">
-                <p className="text-lg font-semibold text-navy-900">{a.title}</p>
-                <p className="mt-2 text-sm text-ink-500">{a.placeholder}</p>
-                <p className="mt-4 text-xs text-ink-300">{a.privateNote}</p>
+              <div className="app-empty">
+                <p className="app-section-title">{a.title}</p>
+                <p className="mt-2">{a.placeholder}</p>
+                <p className="app-meta mt-4">{a.privateNote}</p>
               </div>
             )}
             {messages.map((m) =>
               m.role === "user" ? (
-                <div key={m.id} className="flex justify-end">
-                  <div className="max-w-[85%] rounded-2xl rounded-br-md bg-navy-900 px-4 py-3 text-[15px] text-white">{m.content}</div>
-                </div>
+                <article key={m.id} className="question-entry">{m.content}</article>
               ) : (
-                <div key={m.id} className={`max-w-[92%] rounded-2xl rounded-bl-md border p-4 ${m.status === "insufficient" ? "border-amber-300 bg-amber-50/60" : m.status === "cancelled" || m.status === "failed" ? "border-line bg-paper" : "border-accent-500/30 bg-white"}`}>
+                <article key={m.id} className={`answer-entry ${m.status === "insufficient" ? "answer-entry--insufficient" : m.status === "cancelled" || m.status === "failed" ? "answer-entry--muted" : ""}`}>
                   {m.status === "generating" ? (
-                    <div className="space-y-2">
-                      <div className="h-3 w-2/3 animate-pulse rounded bg-ink-300/40" />
-                      <div className="h-3 w-1/2 animate-pulse rounded bg-ink-300/40" />
-                      <div className="flex items-center gap-3 pt-1">
-                        <span className="text-xs text-ink-500">{a.generating}</span>
-                        <button onClick={() => void cancel(m.request_id)} className="text-xs font-semibold text-red-600 hover:underline">
-                          {a.cancelGeneration}
-                        </button>
-                      </div>
+                    <div>
+                      <p className="app-meta" role="status">{a.generating}</p>
+                      <button type="button" onClick={() => void cancel(m.request_id)} className="btn-ghost mt-2 text-xs text-red-700">
+                        {a.cancelGeneration}
+                      </button>
                     </div>
                   ) : m.status === "cancelled" ? (
                     <p className="text-sm text-ink-500">{a.cancelledNote}</p>
                   ) : m.status === "failed" ? (
-                    <div>
-                      <p className="text-sm text-red-700">{a.failedNote}</p>
-                    </div>
+                    <p className="text-sm text-red-700">{a.failedNote}</p>
                   ) : (
                     <>
                       {m.status === "insufficient" && (
-                        <p className="mb-1 text-sm font-semibold text-amber-700">{a.insufficient}</p>
+                        <p className="mb-3 text-sm font-medium text-amber-700">{a.insufficient}</p>
                       )}
-                      <div className="space-y-3 text-[15px] leading-relaxed text-ink-900">
+                      <div className="answer-text">
                         {m.content.split("\n").map((line, i) => (
                           <p key={i}>{renderAnswer(line, m.citations ?? [], (c) => setSourcePanel(c), a.sourceOf)}</p>
                         ))}
                       </div>
                       {(m.citations ?? []).length > 0 && (
-                        <div className="mt-4 flex flex-wrap gap-1.5">
+                        <div className="answer-sources">
                           {(m.citations ?? []).map((c) => (
-                            <button
-                              key={c.n}
-                              onClick={() => setSourcePanel(c)}
-                              className="max-w-full truncate rounded-lg border border-line bg-paper px-2.5 py-1.5 text-xs text-ink-700 hover:border-accent-500/50"
-                            >
-                              <span className="mr-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-accent-600 text-[10px] font-bold text-white">{c.n}</span>
-                              {c.docTitle}
-                              {c.superseded && <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">⚠</span>}
+                            <button type="button" key={c.n} onClick={() => setSourcePanel(c)} className="answer-source">
+                              <span className="citation-marker">{c.n}</span>
+                              <span className="answer-source__title">
+                                {c.docTitle}
+                                {c.section ? ` · ${c.section}` : ""}
+                                {c.superseded ? ` · ${a.outdated}` : ""}
+                              </span>
                             </button>
                           ))}
                         </div>
                       )}
-                      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3 text-xs">
-                        <button onClick={() => void copyWithSources(m)} className="btn-ghost !px-2 !py-1 text-xs">
+                      <div className="answer-actions">
+                        <button type="button" onClick={() => void copyWithSources(m)} className="btn-ghost text-xs">
                           {copiedId === m.id ? t.common.copied : a.copyAnswer}
                         </button>
                         {activeId && (
-                          <a href={`/api/conversations/${activeId}/export`} className="btn-ghost !px-2 !py-1 text-xs">{a.exportConversation}</a>
+                          <a href={`/api/conversations/${activeId}/export`} className="btn-ghost text-xs">{a.exportConversation}</a>
                         )}
                         <button
+                          type="button"
                           onClick={() => void ask(lastUserQuestion, true)}
                           disabled={busy || !props.canGenerate}
                           title={a.regenerateNote}
-                          className="btn-ghost !px-2 !py-1 text-xs"
+                          className="btn-ghost text-xs"
                         >
                           {a.regenerate}
                         </button>
                         {feedbackFor === m.id ? (
-                          <span className="flex flex-wrap items-center gap-1.5 rounded-lg bg-paper px-2 py-1">
+                          <span className="flex flex-wrap items-center gap-2 rounded-lg bg-paper p-2">
                             {(Object.entries(a.feedbackKinds) as Array<[string, string]>).map(([kind, label]) => (
                               <button
+                                type="button"
                                 key={kind}
                                 onClick={async () => {
                                   await fetch(`/api/messages/${m.id}/feedback`, {
@@ -364,52 +358,51 @@ export default function AskClient(props: AskProps) {
                                   setFeedbackFor(null);
                                   if (activeId) await loadConversation(activeId);
                                 }}
-                                className="rounded border border-line bg-white px-2 py-0.5 hover:border-accent-500/50"
+                                className="rounded border border-line bg-white px-2 py-1 hover:border-accent-600"
                               >
                                 {label}
                               </button>
                             ))}
-                            <button onClick={() => setFeedbackFor(null)} className="px-1 text-ink-500">✕</button>
+                            <button type="button" onClick={() => setFeedbackFor(null)} className="btn-ghost text-xs">{t.common.close}</button>
                           </span>
                         ) : (
-                          <button onClick={() => setFeedbackFor(m.id)} className="btn-ghost !px-2 !py-1 text-xs">
-                            ⚑ {a.feedbackTitle}
+                          <button type="button" onClick={() => setFeedbackFor(m.id)} className="btn-ghost text-xs">
+                            {a.feedbackTitle}
                           </button>
                         )}
                         {m.feedback && <span className="text-green-700">{a.feedbackThanks}</span>}
                       </div>
                     </>
                   )}
-                </div>
+                </article>
               )
             )}
             <div ref={bottomRef} />
           </div>
         </div>
 
-        {/* Composer */}
         <form
-          className="border-t border-line bg-white p-4"
+          className="ask-composer"
           onSubmit={(e) => {
             e.preventDefault();
             void ask(question);
           }}
         >
-          <div className="mx-auto flex max-w-3xl flex-col gap-2.5">
-            <div className="flex items-center gap-3">
-              <label htmlFor="ask-scope" className="text-xs font-semibold text-ink-500">{a.scopeLabel}</label>
+          <div className="ask-composer__inner">
+            <div className="flex flex-wrap items-center gap-3">
+              <label htmlFor="ask-scope" className="app-meta font-medium">{a.scopeLabel}</label>
               <select
                 id="ask-scope"
                 value={scope}
                 onChange={(e) => setScope(e.target.value)}
-                className="max-w-[280px] rounded-lg border border-line bg-paper px-2.5 py-1.5 text-sm"
+                className="min-h-9 max-w-full rounded-lg border border-line bg-paper px-3 py-1.5 text-sm text-ink-900 focus:border-accent-600 focus:outline-none sm:max-w-[280px]"
               >
                 <option value="all">{a.scopeAll} ({props.documents.length})</option>
                 {props.documents.map((d) => (
                   <option key={d.id} value={d.id}>{d.title}</option>
                 ))}
               </select>
-              <span className="ml-auto text-xs text-ink-500">{remaining}/{props.allowance}</span>
+              <span className="app-meta ml-auto tabular-nums">{remaining}/{props.allowance}</span>
             </div>
             <div className="flex gap-3">
               <label htmlFor="ask-q" className="sr-only">{a.title}</label>
@@ -430,29 +423,31 @@ export default function AskClient(props: AskProps) {
         </form>
       </div>
 
-      {/* Source panel */}
       {sourcePanel && (
         <>
-          <div className="fixed inset-0 z-40 bg-navy-950/30 lg:hidden" onClick={() => setSourcePanel(null)} aria-hidden="true" />
-          <aside className="fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l border-line bg-white p-6 shadow-card lg:static lg:z-auto lg:w-96 lg:shrink-0 lg:shadow-none" role="dialog" aria-label={a.sources}>
-            <div className="flex items-start justify-between gap-3">
+          <div className="fixed inset-0 z-40 bg-ink-900/30 lg:hidden" onClick={() => setSourcePanel(null)} aria-hidden="true" />
+          <aside className="source-panel fixed inset-y-0 right-0 z-50 w-full max-w-md overflow-y-auto border-l border-line p-6 shadow-card lg:static lg:z-auto lg:w-96 lg:shrink-0 lg:shadow-none" role="dialog" aria-label={a.sources}>
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">{a.sourceOf} {sourcePanel.n}</p>
-                <h2 className="mt-1 text-lg font-bold text-navy-900">{sourcePanel.docTitle}</h2>
-                <p className="mt-1 text-xs text-ink-500">
+                <div className="flex items-center gap-2">
+                  <span className="citation-marker">{sourcePanel.n}</span>
+                  <p className="app-meta">{a.sourceOf} {sourcePanel.n}</p>
+                </div>
+                <h2 className="app-section-title mt-3">{sourcePanel.docTitle}</h2>
+                <p className="app-meta mt-2">
                   {a.versionLabel}{sourcePanel.versionNo}
                   {sourcePanel.section ? ` · ${sourcePanel.section}` : ""}
-                  {sourcePanel.locLabel ? ` · ${sourcePanel.locLabel}` : ""}
+                  {sourcePanel.locLabel && sourcePanel.locLabel !== sourcePanel.section ? ` · ${sourcePanel.locLabel}` : ""}
                 </p>
               </div>
-              <button onClick={() => setSourcePanel(null)} className="btn-ghost !px-2" aria-label={t.common.close}>✕</button>
+              <button type="button" onClick={() => setSourcePanel(null)} className="btn-ghost shrink-0 text-xs" aria-label={t.common.close}>{t.common.close}</button>
             </div>
             {sourcePanel.superseded && (
-              <p className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-                ⚠ {a.outdated}
+              <p className="app-notice border-amber-300 bg-amber-50 text-amber-800">
+                {a.outdated}
               </p>
             )}
-            <blockquote className="mt-5 whitespace-pre-wrap rounded-xl border border-line bg-paper p-4 text-[14px] leading-relaxed text-ink-700">
+            <blockquote className="source-panel__excerpt">
               {sourcePanel.excerpt}
             </blockquote>
           </aside>

@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 /**
- * Entrance motion: headings, text and pictures rise 22px with opacity,
+ * Entrance motion: headings, text and pictures rise 16px with opacity,
  * staggered 60–90ms, triggered once per section. The hidden starting state
  * lives inside prefers-reduced-motion: no-preference (CSS), so the reduced
  * page is the finished page.

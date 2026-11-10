@@ -82,11 +82,15 @@ export default async function AdminPage({
   void userWorkspaces(user.id);
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{t.app.admin.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{t.app.admin.subtitle}</p>
+    <div className="app-page">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{t.app.admin.title}</h1>
+          <p className="app-subtitle">{t.app.admin.subtitle}</p>
+        </div>
+      </header>
 
-      <nav className="mt-6 flex flex-wrap gap-2" aria-label="Admin">
+      <nav className="app-tabs" aria-label="Admin">
         {(
           [
             ["leads", t.app.admin.tabLeads],
@@ -98,28 +102,31 @@ export default async function AdminPage({
           <Link
             key={id}
             href={`/app/admin?tab=${id}`}
-            className={`rounded-lg px-4 py-2 text-sm font-medium ${tab === id ? "bg-navy-900 text-white" : "bg-white text-ink-700 border border-line hover:bg-paper"}`}
+            className="app-tab"
+            aria-current={tab === id ? "page" : undefined}
           >
             {label}
           </Link>
         ))}
-        <Link href="/dev/outbox" className="rounded-lg border border-line bg-white px-4 py-2 text-sm font-medium text-ink-700 hover:bg-paper">
-          {t.app.admin.tabOutbox} ↗
+        <Link href="/dev/outbox" className="app-tab">
+          {t.app.admin.tabOutbox}
         </Link>
       </nav>
 
       {tab === "leads" && (
-        <section className="mt-6 space-y-3">
-          {leads.length === 0 && <p className="text-sm text-ink-500">{t.app.admin.noRecords}</p>}
+        <section className="app-section space-y-4">
+          {leads.length === 0 && <p className="app-empty">{t.app.admin.noRecords}</p>}
           {leads.map((lead) => (
-            <div key={lead.id} className="card p-5">
-              <div className="flex flex-wrap items-start justify-between gap-3">
+            <article key={lead.id} className="card app-card">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <p className="font-semibold text-navy-900">
-                    {lead.reference} · {lead.name}
-                    <span className="ml-2 rounded-full bg-navy-900/5 px-2 py-0.5 text-xs font-semibold text-navy-900">{lead.status}</span>
-                  </p>
-                  <p className="mt-0.5 text-xs text-ink-500">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <h2 className="text-sm font-medium text-ink-900">{lead.reference} · {lead.name}</h2>
+                    <span className={`status ${lead.status === "qualified" ? "status--ready" : lead.status === "declined" ? "status--failed" : lead.status === "closed" || lead.status === "new" ? "status--neutral" : "status--pending"}`}>
+                      {lead.status}
+                    </span>
+                  </div>
+                  <p className="app-meta mt-1">
                     {lead.email} · {lead.org_name || "—"} · {lead.enquiry_type} · {formatDate(lead.created_at, locale)}
                     {lead.team_size ? ` · ${lead.team_size}` : ""}{lead.doc_volume ? ` · ${lead.doc_volume}` : ""}
                   </p>
@@ -131,35 +138,36 @@ export default async function AdminPage({
                   options={["new", "assigned", "contacted", "qualified", "closed", "declined"]}
                 />
               </div>
-              <p className="mt-3 rounded-lg bg-paper px-3.5 py-2.5 text-sm text-ink-700">{lead.message}</p>
-              <p className="mt-2 text-xs text-ink-500">{t.app.admin.leadConsent}: {lead.marketing_consent ? "✓" : "—"}</p>
-            </div>
+              <p className="mt-4 rounded-lg bg-paper px-4 py-3 text-sm leading-6 text-ink-700">{lead.message}</p>
+              <p className="app-meta mt-2">{t.app.admin.leadConsent}: {String(Boolean(lead.marketing_consent))}</p>
+            </article>
           ))}
         </section>
       )}
 
       {tab === "orgs" && (
-        <section className="card mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
+        <section className="card app-section overflow-x-auto">
+          <table className="app-table">
+            <caption className="sr-only">{t.app.admin.tabOrgs}</caption>
             <thead>
-              <tr className="border-b border-line bg-paper text-left text-ink-500">
-                <th className="px-4 py-3 font-semibold">ID</th>
-                <th className="px-4 py-3 font-semibold">{t.app.sidebar.workspaceLabel}</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.orgPlan}</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.orgStatus}</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.orgDocs}</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.orgMembers}</th>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">{t.app.sidebar.workspaceLabel}</th>
+                <th scope="col">{t.app.admin.orgPlan}</th>
+                <th scope="col">{t.app.admin.orgStatus}</th>
+                <th scope="col">{t.app.admin.orgDocs}</th>
+                <th scope="col">{t.app.admin.orgMembers}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {orgs.map((o) => (
                 <tr key={o.id}>
-                  <td className="px-4 py-3 font-mono text-xs text-ink-500">{o.id.slice(0, 12)}…</td>
-                  <td className="px-4 py-3 font-medium text-ink-900">{o.name}{o.deletion_status ? ` (${o.deletion_status})` : ""}</td>
-                  <td className="px-4 py-3 text-ink-700">{o.plan_id ?? "—"}</td>
-                  <td className="px-4 py-3 text-ink-700">{o.sub_status ?? "—"}</td>
-                  <td className="px-4 py-3 text-ink-700">{o.docs}</td>
-                  <td className="px-4 py-3 text-ink-700">{o.members}</td>
+                  <td className="font-mono text-xs">{o.id.slice(0, 12)}…</td>
+                  <td className="font-medium text-ink-900">{o.name}{o.deletion_status ? ` (${o.deletion_status})` : ""}</td>
+                  <td>{o.plan_id ?? "—"}</td>
+                  <td>{o.sub_status ?? "—"}</td>
+                  <td className="tabular-nums">{o.docs}</td>
+                  <td className="tabular-nums">{o.members}</td>
                 </tr>
               ))}
             </tbody>
@@ -168,27 +176,28 @@ export default async function AdminPage({
       )}
 
       {tab === "content" && (
-        <section className="card mt-6 overflow-x-auto">
-          <table className="w-full text-sm">
+        <section className="card app-section overflow-x-auto">
+          <table className="app-table">
+            <caption className="sr-only">{t.app.admin.tabContent}</caption>
             <thead>
-              <tr className="border-b border-line bg-paper text-left text-ink-500">
-                <th className="px-4 py-3 font-semibold">{t.app.admin.contentLocale}</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.contentType}</th>
-                <th className="px-4 py-3 font-semibold">Slug</th>
-                <th className="px-4 py-3 font-semibold">Title</th>
-                <th className="px-4 py-3 font-semibold">{t.app.admin.contentStatus}</th>
-                <th className="px-4 py-3 font-semibold">r</th>
+              <tr>
+                <th scope="col">{t.app.admin.contentLocale}</th>
+                <th scope="col">{t.app.admin.contentType}</th>
+                <th scope="col">Slug</th>
+                <th scope="col">Title</th>
+                <th scope="col">{t.app.admin.contentStatus}</th>
+                <th scope="col">r</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody>
               {content.map((c) => (
                 <tr key={c.id}>
-                  <td className="px-4 py-3 text-ink-700">{c.locale}</td>
-                  <td className="px-4 py-3 text-ink-700">{c.type}</td>
-                  <td className="px-4 py-3 font-mono text-xs text-ink-700">{c.slug}</td>
-                  <td className="px-4 py-3 font-medium text-ink-900">{c.title}</td>
-                  <td className="px-4 py-3 text-ink-700">{c.status}</td>
-                  <td className="px-4 py-3 text-ink-500">{c.revision}</td>
+                  <td>{c.locale}</td>
+                  <td>{c.type}</td>
+                  <td className="font-mono text-xs">{c.slug}</td>
+                  <td className="font-medium text-ink-900">{c.title}</td>
+                  <td>{c.status}</td>
+                  <td className="tabular-nums">{c.revision}</td>
                 </tr>
               ))}
             </tbody>
@@ -197,17 +206,17 @@ export default async function AdminPage({
       )}
 
       {tab === "flags" && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{t.app.admin.flagsTitle}</h2>
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{t.app.admin.flagsTitle}</h2>
           <p className="mt-1 text-sm text-ink-700">{t.app.admin.flagsBody}</p>
-          <div className="mt-5 space-y-4">
+          <div className="mt-4 space-y-4">
             {(
               [
                 ["generation_enabled", t.app.admin.generationEnabled],
                 ["demo_enabled", t.app.admin.demoEnabled],
               ] as Array<[string, string]>
             ).map(([key, label]) => (
-              <div key={key} className="flex items-center justify-between rounded-xl border border-line bg-paper px-4 py-3">
+              <div key={key} className="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-line bg-paper px-4 py-3">
                 <span className="text-sm font-medium text-ink-900">{label}</span>
                 <AdminControls
                   kind="flag"

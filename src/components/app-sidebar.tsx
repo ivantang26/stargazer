@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { StarMark } from "./star-mark";
@@ -16,6 +17,7 @@ export interface SidebarLabels {
   backToSite: string;
   signOut: string;
   workspaceLabel: string;
+  menu: string;
   role: string;
 }
 
@@ -30,6 +32,7 @@ export default function AppSidebar({
 }) {
   const pathname = usePathname() ?? "";
   const router = useRouter();
+  const [open, setOpen] = useState(false);
   const links: Array<[string, string]> = [
     ["/app", labels.dashboard],
     ["/app/ask", labels.ask],
@@ -48,42 +51,55 @@ export default function AppSidebar({
   }
 
   return (
-    <aside className="flex w-full shrink-0 flex-col border-b border-line bg-white lg:h-screen lg:w-64 lg:border-b-0 lg:border-r">
-      <div className="flex items-center justify-between px-4 py-4 lg:block">
-        <Link href="/app" className="flex items-center gap-2 font-semibold text-navy-900">
-          <StarMark className="h-6 w-6 text-accent-500" />
+    <aside className="app-sidebar">
+      <div className="app-sidebar__mast">
+        <Link href="/app" className="app-brand" onClick={() => setOpen(false)}>
+          <StarMark className="h-7 w-7 text-accent-600" />
           <span>Stargazer</span>
         </Link>
-        <div className="lg:mt-4 lg:rounded-xl lg:bg-paper lg:p-3">
-          <p className="text-[11px] font-semibold uppercase tracking-wider text-ink-500">{labels.workspaceLabel}</p>
-          <p className="mt-0.5 truncate text-sm font-semibold text-navy-900" title={orgName}>{orgName}</p>
-          <p className="text-xs text-ink-500">{labels.role}</p>
+        <button
+          type="button"
+          className="btn-ghost lg:hidden"
+          aria-expanded={open}
+          aria-controls="workspace-navigation"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {labels.menu}
+        </button>
+        <div className="app-workspace">
+          <p className="app-meta">{labels.workspaceLabel}</p>
+          <p className="app-workspace__name" title={orgName}>{orgName}</p>
+          <p className="app-meta mt-1">{labels.role}</p>
         </div>
       </div>
-      <nav className="flex gap-1 overflow-x-auto px-3 pb-3 lg:mt-2 lg:flex-col lg:overflow-visible lg:pb-0" aria-label="Workspace">
-        {links.map(([href, label]) => {
-          const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
-          return (
-            <Link
-              key={href}
-              href={href}
-              aria-current={active ? "page" : undefined}
-              className={`shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium transition ${
-                active ? "bg-navy-900 text-white" : "text-ink-700 hover:bg-paper hover:text-navy-900"
-              }`}
-            >
-              {label}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto hidden px-3 pb-4 lg:block">
-        <Link href="/en" className="block rounded-lg px-3.5 py-2 text-sm text-ink-500 transition hover:bg-paper hover:text-navy-900">
-          ← {labels.backToSite}
-        </Link>
-        <button onClick={() => void signOut()} className="mt-1 block w-full rounded-lg px-3.5 py-2 text-left text-sm text-ink-500 transition hover:bg-paper hover:text-navy-900">
-          {labels.signOut}
-        </button>
+      <div id="workspace-navigation" className={`app-sidebar__drawer ${open ? "is-open" : ""}`}>
+        <nav className="app-nav" aria-label="Workspace">
+          {links.map(([href, label]) => {
+            const active = href === "/app" ? pathname === "/app" : pathname.startsWith(href);
+            return (
+              <Link
+                key={href}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className="app-nav__link"
+                onClick={() => setOpen(false)}
+              >
+                <span className="app-nav__marker" aria-hidden="true" />
+                {label}
+              </Link>
+            );
+          })}
+        </nav>
+        <div className="app-sidebar__footer">
+          <Link href="/en" className="app-nav__link" onClick={() => setOpen(false)}>
+            <span className="app-nav__marker" aria-hidden="true" />
+            {labels.backToSite}
+          </Link>
+          <button type="button" onClick={() => void signOut()} className="app-nav__link">
+            <span className="app-nav__marker" aria-hidden="true" />
+            {labels.signOut}
+          </button>
+        </div>
       </div>
     </aside>
   );

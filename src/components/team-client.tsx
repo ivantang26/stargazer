@@ -69,40 +69,45 @@ export default function TeamClient({
   const isExpired = (iso: string) => new Date(iso).getTime() < Date.now();
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{tm.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{tm.subtitle}</p>
+    <div className="app-page app-page--reading">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{tm.title}</h1>
+          <p className="app-subtitle">{tm.subtitle}</p>
+        </div>
+      </header>
 
-      <div className="card mt-8 p-5">
+      <section className="card app-card">
         <p className="text-sm text-ink-700">
-          {tm.seatsUsed}: <strong>{seats}</strong> / {seatLimit} ({tm.seatLimit})
+          {tm.seatsUsed}: <span className="font-medium tabular-nums text-ink-900">{seats} / {seatLimit}</span>{" "}
+          <span className="app-meta">({tm.seatLimit})</span>
         </p>
-        <div className="mt-2 h-2 rounded-full bg-line">
-          <div className="h-2 rounded-full bg-accent-500" style={{ width: `${Math.min(100, (seats / Math.max(1, seatLimit)) * 100)}%` }} />
+        <div className="app-progress">
+          <span style={{ width: `${Math.min(100, (seats / Math.max(1, seatLimit)) * 100)}%` }} />
         </div>
         {seatsFull && (
-          <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <p className="app-notice border-amber-300 bg-amber-50 text-amber-900">
             {tm.seatsFullTitle} — {tm.seatsFullBody}{" "}
-            <Link href="/app/billing" className="font-semibold underline">{t.app.ask.upgradeCta}</Link>
+            <Link href="/app/billing" className="font-medium underline underline-offset-4">{t.app.ask.upgradeCta}</Link>
           </p>
         )}
-      </div>
+      </section>
 
       {notice && (
-        <p className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === "ok" ? "border-green-200 bg-green-50 text-green-800" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
+        <p className={`app-notice ${notice.kind === "ok" ? "text-ink-700" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
           {notice.text}
         </p>
       )}
 
       {myRole !== "member" && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{tm.inviteTitle}</h2>
-          {myRole === "admin" && <p className="mt-1 text-xs text-ink-500">{tm.adminNote}</p>}
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{tm.inviteTitle}</h2>
+          {myRole === "admin" && <p className="app-meta mt-1">{tm.adminNote}</p>}
           <form
             className="mt-4 flex flex-wrap items-end gap-3"
             onSubmit={async (e) => {
               e.preventDefault();
-              const ok = await call({ action: "invite", email, role }, `${email} ✓`);
+              const ok = await call({ action: "invite", email, role }, t.common.changesSaved);
               if (ok) setEmail("");
             }}
           >
@@ -125,43 +130,47 @@ export default function TeamClient({
             </div>
             <button type="submit" disabled={seatsFull} className="btn-primary">{tm.inviteCta}</button>
           </form>
-          <p className="mt-3 text-xs text-ink-500">{t.auth.devNote}</p>
+          <p className="app-meta mt-4">{t.auth.devNote}</p>
         </section>
       )}
 
-      <section className="card mt-6 p-6">
-        <h2 className="font-bold text-navy-900">{tm.membersTitle}</h2>
+      <section className="card app-card app-section">
+        <h2 className="app-section-title">{tm.membersTitle}</h2>
         <ul className="mt-4 divide-y divide-line">
           {members.map((m) => (
-            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
               <div className="min-w-0">
-                <p className="truncate font-medium text-ink-900">
-                  {m.name || m.email}{" "}
-                  <span className="ml-1 rounded-full bg-navy-900/5 px-2 py-0.5 text-xs font-semibold text-navy-900">
+                <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm font-medium text-ink-900">
+                  <span className="truncate">{m.name || m.email}</span>
+                  <span className="app-meta font-normal">
                     {m.role === "owner" ? tm.roleOwner : m.role === "admin" ? tm.roleAdmin : tm.roleMember}
                   </span>
                 </p>
-                <p className="truncate text-xs text-ink-500">
-                  {m.email} · {m.verified ? tm.verified : tm.unverified}
-                </p>
+                <div className="app-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="truncate">{m.email}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className={`status ${m.verified ? "status--ready" : "status--neutral"}`}>
+                    {m.verified ? tm.verified : tm.unverified}
+                  </span>
+                </div>
               </div>
               {myRole !== "member" && m.id !== myUserId && m.role !== "owner" && (myRole === "owner" || m.role === "member") && (
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                   {myRole === "owner" && (
                     <button
-                      className="btn-ghost !py-1.5 text-xs"
+                      className="btn-ghost text-xs"
                       onClick={() => {
                         const nextRole = m.role === "admin" ? "member" : "admin";
-                        void call({ action: "set_role", memberUserId: m.id, role: nextRole }, "✓");
+                        void call({ action: "set_role", memberUserId: m.id, role: nextRole }, t.common.changesSaved);
                       }}
                     >
                       {m.role === "admin" ? tm.roleMember : tm.roleAdmin}
                     </button>
                   )}
                   <button
-                    className="btn-danger !py-1.5 text-xs"
+                    className="btn-danger text-xs"
                     onClick={() => {
-                      if (confirm(tm.removeConfirm)) void call({ action: "remove_member", memberUserId: m.id }, "✓");
+                      if (confirm(tm.removeConfirm)) void call({ action: "remove_member", memberUserId: m.id }, t.common.changesSaved);
                     }}
                   >
                     {tm.removeMember}
@@ -174,27 +183,29 @@ export default function TeamClient({
       </section>
 
       {invitations.length > 0 && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{tm.invitationsTitle}</h2>
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{tm.invitationsTitle}</h2>
           <ul className="mt-4 divide-y divide-line">
             {invitations.map((inv) => {
               const expired = !inv.accepted_at && isExpired(inv.expires_at);
               return (
-                <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
-                  <div>
-                    <p className="font-medium text-ink-900">{inv.email}</p>
-                    <p className="text-xs text-ink-500">
-                      {inv.accepted_at
-                        ? `${tm.inviteAccepted} ✓`
-                        : expired
-                          ? tm.inviteExpired
-                          : `${tm.invitePending} ${new Date(inv.expires_at).toLocaleDateString(locale === "zh-hant" ? "zh-Hant-HK" : "en-HK")}`}
-                      {" · "}
-                      {inv.role === "admin" ? tm.roleAdmin : tm.roleMember}
-                    </p>
+                <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 py-4">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-ink-900">{inv.email}</p>
+                    <div className="app-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className={`status ${inv.accepted_at ? "status--ready" : expired ? "status--neutral" : "status--pending"}`}>
+                        {inv.accepted_at
+                          ? tm.inviteAccepted
+                          : expired
+                            ? tm.inviteExpired
+                            : `${tm.invitePending} ${new Date(inv.expires_at).toLocaleDateString(locale === "zh-hant" ? "zh-Hant-HK" : "en-HK")}`}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{inv.role === "admin" ? tm.roleAdmin : tm.roleMember}</span>
+                    </div>
                   </div>
                   {!inv.accepted_at && !expired && myRole !== "member" && (
-                    <button className="btn-ghost !py-1.5 text-xs text-red-600" onClick={() => void call({ action: "revoke_invitation", invitationId: inv.id }, "✓")}>
+                    <button className="btn-ghost text-xs text-red-700" onClick={() => void call({ action: "revoke_invitation", invitationId: inv.id }, t.common.changesSaved)}>
                       {tm.revokeInvite}
                     </button>
                   )}
@@ -206,11 +217,11 @@ export default function TeamClient({
       )}
 
       {myRole === "owner" && members.length > 1 && (
-        <section className="card mt-6 p-6">
-          <h2 className="font-bold text-navy-900">{tm.transfer}</h2>
-          <p className="mt-1 text-xs text-ink-500">{tm.transferNote}</p>
+        <section className="card app-card app-section">
+          <h2 className="app-section-title">{tm.transfer}</h2>
+          <p className="app-meta mt-1">{tm.transferNote}</p>
           {transferOpen ? (
-            <div className="mt-4 space-y-3">
+            <div className="mt-4 space-y-4">
               <div>
                 <label htmlFor="tr-to" className="label">{tm.inviteEmail}</label>
                 <select id="tr-to" value={transferTo} onChange={(e) => setTransferTo(e.target.value)} className="input">
@@ -224,12 +235,12 @@ export default function TeamClient({
                 <label htmlFor="tr-pw" className="label">{t.app.settings.deletePasswordLabel}</label>
                 <input id="tr-pw" type="password" value={transferPw} onChange={(e) => setTransferPw(e.target.value)} className="input" autoComplete="current-password" />
               </div>
-              <div className="flex gap-3">
+              <div className="flex flex-wrap gap-3">
                 <button
                   className="btn-primary"
                   disabled={!transferTo || !transferPw}
                   onClick={async () => {
-                    const ok = await call({ action: "transfer_ownership", toUserId: transferTo, password: transferPw }, "✓");
+                    const ok = await call({ action: "transfer_ownership", toUserId: transferTo, password: transferPw }, t.common.changesSaved);
                     if (ok) {
                       setTransferOpen(false);
                       setTransferPw("");
@@ -246,7 +257,7 @@ export default function TeamClient({
           )}
         </section>
       )}
-      <p className="mt-6 text-xs text-ink-300">owner: {ownerId.slice(0, 8)}</p>
+      <p className="app-meta mt-6 font-mono">owner: {ownerId.slice(0, 8)}</p>
     </div>
   );
 }

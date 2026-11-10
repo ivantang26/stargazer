@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { dict, type Locale } from "@/lib/i18n";
 
 /** First-run workspace creation (PRD §9.2): name it and the trial starts. */
-export default function CreateWorkspace({ locale, userName }: { locale: Locale; userName: string }) {
+export default function CreateWorkspace({ locale }: { locale: Locale }) {
   const t = dict(locale);
   const router = useRouter();
   const [name, setName] = useState("");
@@ -49,12 +49,14 @@ export default function CreateWorkspace({ locale, userName }: { locale: Locale; 
   }
 
   return (
-    <div className="mx-auto max-w-xl py-16">
-      <h1 className="text-3xl font-bold text-navy-900">
-        {t.app.dashboard.welcome}{userName ? `, ${userName}` : ""}
-      </h1>
-      <p className="mt-2 text-ink-700">{t.app.dashboard.onboardingTitle}</p>
-      <form onSubmit={create} className="card mt-8 space-y-5 p-7">
+    <div className="app-page app-page--reading">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{t.app.dashboard.onboardingTitle}</h1>
+          <p className="app-subtitle">{t.pricing.planTrialNote}</p>
+        </div>
+      </header>
+      <form onSubmit={create} className="card app-card mt-8 max-w-xl space-y-5">
         <div>
           <label htmlFor="ws-name" className="label">{t.app.dashboard.stepNaming}</label>
           <input
@@ -67,10 +69,7 @@ export default function CreateWorkspace({ locale, userName }: { locale: Locale; 
             required
           />
         </div>
-        <div className="rounded-xl border border-line bg-paper p-4 text-sm text-ink-700">
-          <p className="font-semibold text-navy-900">{t.pricing.planTrialTagline}</p>
-          <p className="mt-1">{t.pricing.planTrialNote}</p>
-        </div>
+        <p className="app-notice">{t.pricing.planTrialTagline}</p>
         {error && (
           <p className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert">
             {(t.errors as Record<string, string>)[error] ?? t.errors.bad_request}

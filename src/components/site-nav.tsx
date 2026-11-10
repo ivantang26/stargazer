@@ -31,7 +31,7 @@ export default async function SiteNav({ locale }: { locale: Locale }) {
           <Link href={user?.emailVerified ? "/app" : p("/signin")} className="ps-link">
             {user ? t.app.sidebar.dashboard : t.common.signIn}
           </Link>
-          <Link href={p("/demo")} className="ps-action !px-3.5 !py-2 !text-[15px] sm:!px-[18px] sm:!py-[9px] sm:!text-[16px]">
+          <Link href={p("/demo")} className="ps-action">
             {t.common.tryDemo}
           </Link>
         </div>

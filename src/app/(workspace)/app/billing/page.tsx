@@ -44,93 +44,100 @@ export default async function BillingPage() {
   const isPaid = ["active", "cancel_at_period_end", "past_due"].includes(sub.status);
 
   return (
-    <div>
-      <section className="mx-auto max-w-4xl px-4 pt-10 sm:px-8">
-        <div className="card p-6">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-ink-500">{b.currentPlan}</p>
-              <h1 className="mt-1 text-2xl font-bold text-navy-900">{zh ? PLANS[ent.plan].nameZh : PLANS[ent.plan].nameEn}</h1>
-              <p className="mt-2 text-sm text-ink-700">
-                <strong>{b.statusLabel}:</strong> {b.statuses[sub.status as keyof typeof b.statuses]}
-              </p>
-            </div>
-            {ent.plan === "trial" && (
-              <span className="rounded-full bg-accent-500/10 px-3 py-1 text-sm font-semibold text-accent-600">
-                {t.pricing.planTrialTagline}
+    <div className="app-page app-page--reading">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{b.title}</h1>
+          <p className="app-subtitle">{b.subtitle}</p>
+        </div>
+      </header>
+
+      <section className="card app-card">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="app-meta">{b.currentPlan}</p>
+            <h2 className="mt-1 text-2xl font-medium text-ink-900">{zh ? PLANS[ent.plan].nameZh : PLANS[ent.plan].nameEn}</h2>
+            <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-ink-700">
+              <span>{b.statusLabel}:</span>
+              <span className={`status ${sub.status === "active" || sub.status === "trialing" ? "status--ready" : sub.status === "past_due" ? "status--failed" : sub.status === "canceled" || sub.status === "read_only" ? "status--neutral" : "status--pending"}`}>
+                {b.statuses[sub.status as keyof typeof b.statuses]}
               </span>
-            )}
+            </p>
           </div>
-          <dl className="mt-5 grid gap-4 text-sm sm:grid-cols-3">
-            {sub.current_period_start && sub.current_period_end && (
-              <div>
-                <dt className="text-ink-500">{b.periodLabel}</dt>
-                <dd className="font-semibold text-ink-900">{formatDate(sub.current_period_start, locale)} → {formatDate(sub.current_period_end, locale)}</dd>
-              </div>
-            )}
-            {sub.status === "cancel_at_period_end" && sub.current_period_end && (
-              <div>
-                <dt className="text-ink-500">{b.endsLabel}</dt>
-                <dd className="font-semibold text-amber-700">{formatDate(sub.current_period_end, locale)}</dd>
-              </div>
-            )}
-            {sub.grace_ends_at && (
-              <div>
-                <dt className="text-ink-500">{b.graceEndsLabel}</dt>
-                <dd className="font-semibold text-amber-700">{formatDate(sub.grace_ends_at, locale)}</dd>
-              </div>
-            )}
-            {sub.read_only_until && (
-              <div>
-                <dt className="text-ink-500">{b.readOnlyUntilLabel}</dt>
-                <dd className="font-semibold text-ink-900">{formatDate(sub.read_only_until, locale)}</dd>
-              </div>
-            )}
-            <div>
-              <dt className="text-ink-500">{t.app.usage.allowanceTitle}</dt>
-              <dd className="font-semibold text-ink-900">{ent.used} / {ent.allowance}</dd>
-            </div>
-          </dl>
-          {ctx.role === "owner" && isPaid && (
-            <div className="mt-6 border-t border-line pt-5">
-              <h2 className="text-sm font-bold text-navy-900">{b.cancelTitle}</h2>
-              <p className="mt-1 text-xs text-ink-500">{b.cancelNote}</p>
-              <div className="mt-3">
-                <CancelResumeButtons
-                  cancelling={sub.cancel_at_period_end === 1}
-                  labels={{ cancel: b.cancelCta, resume: b.resumeCta, busy: t.common.loading }}
-                />
-              </div>
-            </div>
+          {ent.plan === "trial" && (
+            <p className="app-meta max-w-sm sm:text-right">{t.pricing.planTrialTagline}</p>
           )}
         </div>
-
-        {invoices.length > 0 && (
-          <div className="card mt-6 overflow-x-auto p-6">
-            <h2 className="font-bold text-navy-900">{b.invoicesTitle}</h2>
-            <table className="mt-4 w-full text-sm">
-              <thead>
-                <tr className="border-b border-line text-left text-ink-500">
-                  <th className="py-2 pr-4 font-semibold">{b.invoiceNumber}</th>
-                  <th className="py-2 pr-4 font-semibold">{b.invoiceKind}</th>
-                  <th className="py-2 pr-4 font-semibold">{b.invoiceAmount}</th>
-                  <th className="py-2 font-semibold">{b.invoiceDate}</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {invoices.map((inv) => (
-                  <tr key={inv.number}>
-                    <td className="py-2.5 pr-4 font-mono text-xs text-ink-900">{inv.number}</td>
-                    <td className="py-2.5 pr-4 text-ink-700">{b.kinds[inv.kind as keyof typeof b.kinds] ?? inv.kind}</td>
-                    <td className="py-2.5 pr-4 font-semibold text-ink-900">{formatHkd(inv.amount_hkd)}</td>
-                    <td className="py-2.5 text-xs text-ink-500">{formatDate(inv.created_at, locale)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+        <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-3">
+          {sub.current_period_start && sub.current_period_end && (
+            <div>
+              <dt className="app-meta">{b.periodLabel}</dt>
+              <dd className="mt-1 font-medium tabular-nums text-ink-900">{formatDate(sub.current_period_start, locale)} – {formatDate(sub.current_period_end, locale)}</dd>
+            </div>
+          )}
+          {sub.status === "cancel_at_period_end" && sub.current_period_end && (
+            <div>
+              <dt className="app-meta">{b.endsLabel}</dt>
+              <dd className="mt-1 font-medium tabular-nums text-amber-800">{formatDate(sub.current_period_end, locale)}</dd>
+            </div>
+          )}
+          {sub.grace_ends_at && (
+            <div>
+              <dt className="app-meta">{b.graceEndsLabel}</dt>
+              <dd className="mt-1 font-medium tabular-nums text-amber-800">{formatDate(sub.grace_ends_at, locale)}</dd>
+            </div>
+          )}
+          {sub.read_only_until && (
+            <div>
+              <dt className="app-meta">{b.readOnlyUntilLabel}</dt>
+              <dd className="mt-1 font-medium tabular-nums text-ink-900">{formatDate(sub.read_only_until, locale)}</dd>
+            </div>
+          )}
+          <div>
+            <dt className="app-meta">{t.app.usage.allowanceTitle}</dt>
+            <dd className="mt-1 font-medium tabular-nums text-ink-900">{ent.used} / {ent.allowance}</dd>
+          </div>
+        </dl>
+        {ctx.role === "owner" && isPaid && (
+          <div className="mt-6 border-t border-line pt-4">
+            <h3 className="text-sm font-medium text-ink-900">{b.cancelTitle}</h3>
+            <p className="app-meta mt-1">{b.cancelNote}</p>
+            <div className="mt-4">
+              <CancelResumeButtons
+                cancelling={sub.cancel_at_period_end === 1}
+                labels={{ cancel: b.cancelCta, resume: b.resumeCta, busy: t.common.loading }}
+              />
+            </div>
           </div>
         )}
       </section>
+
+      {invoices.length > 0 && (
+        <section className="card app-card app-section overflow-x-auto">
+          <h2 className="app-section-title">{b.invoicesTitle}</h2>
+          <table className="app-table mt-4">
+            <caption className="sr-only">{b.invoicesTitle}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{b.invoiceNumber}</th>
+                <th scope="col">{b.invoiceKind}</th>
+                <th scope="col">{b.invoiceAmount}</th>
+                <th scope="col">{b.invoiceDate}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {invoices.map((inv) => (
+                <tr key={inv.number}>
+                  <td className="font-mono text-xs text-ink-900">{inv.number}</td>
+                  <td>{b.kinds[inv.kind as keyof typeof b.kinds] ?? inv.kind}</td>
+                  <td className="font-medium tabular-nums text-ink-900">{formatHkd(inv.amount_hkd)}</td>
+                  <td className="text-xs text-ink-500">{formatDate(inv.created_at, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      )}
 
       <BillingClient
         locale={locale}

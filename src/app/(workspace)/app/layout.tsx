@@ -26,7 +26,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
     return (
       <html lang={htmlLang(locale)}>
         <body className="min-h-screen bg-paper">
-          <CreateWorkspace locale={locale} userName={user.name} />
+          <CreateWorkspace locale={locale} />
         </body>
       </html>
     );
@@ -61,7 +61,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
         />
       </head>
       <body className="app-site min-h-screen bg-paper">
-        <div className="flex min-h-screen flex-col lg:flex-row">
+        <div className="app-shell">
           <AppSidebar
             labels={{
               dashboard: t.app.sidebar.dashboard,
@@ -75,12 +75,13 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
               backToSite: t.app.sidebar.backToSite,
               signOut: t.common.signOut,
               workspaceLabel: t.app.sidebar.workspaceLabel,
+              menu: t.app.sidebar.menu,
               role: roleLabel,
             }}
             orgName={org?.name ?? "—"}
             isStaff={user.isStaff}
           />
-          <div className="min-w-0 flex-1 overflow-x-hidden">{children}</div>
+          <main className="app-main">{children}</main>
         </div>
       </body>
     </html>

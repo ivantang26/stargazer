@@ -19,7 +19,7 @@ export default function AdminControls({
   const [busy, setBusy] = useState(false);
   return (
     <select
-      className="rounded-lg border border-line bg-white px-2.5 py-1.5 text-xs"
+      className="input min-h-9 w-auto min-w-32 py-1 disabled:cursor-not-allowed disabled:opacity-50"
       value={current}
       disabled={busy}
       aria-label={`Set ${kind} status`}

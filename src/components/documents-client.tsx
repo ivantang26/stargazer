@@ -97,7 +97,7 @@ export default function DocumentsClient({
     const data = (await res.json()) as { ok: boolean; conversationsDeleted?: number };
     setConfirmDelete(null);
     if (data.ok) {
-      setNotice({ kind: "warn", text: `${d.delete} ✓${data.conversationsDeleted ? ` — ${d.deleteConfirmNote} ${data.conversationsDeleted}` : ""}` });
+      setNotice({ kind: "warn", text: `${d.delete}${data.conversationsDeleted ? ` — ${d.deleteConfirmNote} ${data.conversationsDeleted}` : ""}` });
       router.refresh();
     }
   }
@@ -111,24 +111,28 @@ export default function DocumentsClient({
   const stateBadge = (state: string) => {
     const labels = d.states as Record<string, string>;
     const cls =
-      state === "ready" ? "bg-green-100 text-green-800"
-      : state === "failed" ? "bg-red-100 text-red-800"
-      : state === "deleting" ? "bg-ink-300/40 text-ink-700"
-      : "bg-amber-100 text-amber-800";
-    return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${cls}`}>{labels[state] ?? state}</span>;
+      state === "ready" ? "status status--ready"
+      : state === "failed" ? "status status--failed"
+      : state === "deleting" ? "status status--neutral"
+      : "status status--pending";
+    return <span className={cls}>{labels[state] ?? state}</span>;
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-8">
-      <h1 className="text-3xl font-bold text-navy-900">{d.title}</h1>
-      <p className="mt-1 text-sm text-ink-500">{d.subtitle}</p>
+    <div className="app-page">
+      <header className="app-header">
+        <div>
+          <h1 className="app-title">{d.title}</h1>
+          <p className="app-subtitle">{d.subtitle}</p>
+        </div>
+      </header>
 
       {isAdmin ? (
-        <section className="card mt-8 p-6">
-          <h2 className="font-bold text-navy-900">{d.uploadTitle}</h2>
-          <p className="mt-1 text-xs text-ink-500">{d.limitsNote}</p>
-          <p className="mt-2 rounded-lg border border-line bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-            ⚠ {d.visibilityNote}
+        <section className="card app-card">
+          <h2 className="app-section-title">{d.uploadTitle}</h2>
+          <p className="app-meta mt-1">{d.limitsNote}</p>
+          <p className="app-notice border-amber-200 bg-amber-50 text-amber-800">
+            {d.visibilityNote}
           </p>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <input
@@ -155,20 +159,20 @@ export default function DocumentsClient({
           </div>
         </section>
       ) : (
-        <p className="mt-6 rounded-lg border border-line bg-paper px-4 py-3 text-sm text-ink-700">
+        <p className="app-notice mt-0 text-ink-700">
           {t.product.rolesNote}
         </p>
       )}
 
       {notice && (
-        <p className={`mt-4 rounded-lg border px-4 py-3 text-sm ${notice.kind === "ok" ? "border-green-200 bg-green-50 text-green-800" : notice.kind === "warn" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
+        <p className={`app-notice ${notice.kind === "ok" ? "border-green-200 bg-green-50 text-green-800" : notice.kind === "warn" ? "border-amber-200 bg-amber-50 text-amber-800" : "border-red-200 bg-red-50 text-red-700"}`} role="status">
           {notice.text}
         </p>
       )}
 
       {duplicate && (
-        <div className="card mt-4 border-amber-300 p-5">
-          <p className="font-semibold text-navy-900">{d.duplicateTitle}</p>
+        <div className="card app-card mt-4 border-amber-300">
+          <p className="font-medium text-ink-900">{d.duplicateTitle}</p>
           <p className="mt-1 text-sm text-ink-700">{duplicate.message}</p>
           <div className="mt-4 flex gap-3">
             <button
@@ -185,28 +189,28 @@ export default function DocumentsClient({
         </div>
       )}
 
-      <section className="mt-8 space-y-3">
-        {documents.length === 0 && <p className="rounded-2xl border border-dashed border-line bg-white p-8 text-center text-sm text-ink-500">{d.empty}</p>}
+      <section className="card document-list mt-6">
+        {documents.length === 0 && <p className="app-empty m-6">{d.empty}</p>}
         {documents.map((doc) => (
-          <div key={doc.id} className="card p-5">
-            <div className="flex flex-wrap items-start justify-between gap-3">
+          <div key={doc.id} className="document-row">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <h3 className="truncate font-semibold text-navy-900">{doc.title}</h3>
+                <div className="flex flex-wrap items-center gap-3">
+                  <h3 className="truncate text-sm font-medium text-ink-900">{doc.title}</h3>
                   {stateBadge(doc.state)}
-                  <span className="text-xs text-ink-500">
+                  <span className="app-meta">
                     {d.versionLabel} {doc.version_no ?? "—"}
                     {doc.has_history ? ` · ${d.historyLabel}` : ""}
                   </span>
                 </div>
-                <p className="mt-1 truncate text-xs text-ink-500">
+                <p className="app-meta mt-2 truncate">
                   {doc.filename} · {((doc.size_bytes ?? 0) / 1024).toFixed(0)} KB
                   {doc.page_count ? ` · ${doc.page_count} ${d.pagesLabel}` : ""}
                   {doc.char_count ? ` · ${doc.char_count.toLocaleString()} ${d.charsLabel}` : ""}
                   {` · ${d.uploadedOn} ${new Date(doc.created_at).toLocaleDateString(locale === "zh-hant" ? "zh-Hant-HK" : "en-HK")}`}
                 </p>
                 {doc.state === "failed" && doc.error && (
-                  <p className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                  <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
                     {d.failedReason}: {doc.error}
                   </p>
                 )}
@@ -215,15 +219,15 @@ export default function DocumentsClient({
                 <div className="flex flex-wrap gap-2">
                   {doc.state === "ready" && (
                     <>
-                      <button className="btn-ghost !py-1.5 text-xs" onClick={() => setReplaceFor(doc)}>{d.replace}</button>
-                      <button className="btn-ghost !py-1.5 text-xs" onClick={() => void download(doc.id)}>{d.download}</button>
+                      <button className="btn-ghost text-xs" onClick={() => setReplaceFor(doc)}>{d.replace}</button>
+                      <button className="btn-ghost text-xs" onClick={() => void download(doc.id)}>{d.download}</button>
                     </>
                   )}
                   {doc.state === "failed" && (
-                    <button className="btn-ghost !py-1.5 text-xs" onClick={() => void retry(doc.id)}>{d.retry}</button>
+                    <button className="btn-ghost text-xs" onClick={() => void retry(doc.id)}>{d.retry}</button>
                   )}
                   {doc.state !== "deleting" && (
-                    <button className="btn-danger !py-1.5 text-xs" onClick={() => setConfirmDelete(doc)}>{d.delete}</button>
+                    <button className="btn-danger min-h-8 px-2 text-xs" onClick={() => setConfirmDelete(doc)}>{d.delete}</button>
                   )}
                 </div>
               )}
@@ -233,9 +237,9 @@ export default function DocumentsClient({
       </section>
 
       {replaceFor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/40 p-4" role="dialog" aria-modal="true">
-          <div className="card w-full max-w-md p-6">
-            <h3 className="font-bold text-navy-900">{d.replace} — {replaceFor.title}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4" role="dialog" aria-modal="true">
+          <div className="card app-card w-full max-w-md">
+            <h3 className="app-section-title">{d.replace} — {replaceFor.title}</h3>
             <p className="mt-2 text-sm text-ink-700">{d.replaceNote}</p>
             <input
               type="file"
@@ -255,9 +259,9 @@ export default function DocumentsClient({
       )}
 
       {confirmDelete && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-950/40 p-4" role="dialog" aria-modal="true">
-          <div className="card w-full max-w-md p-6">
-            <h3 className="font-bold text-navy-900">{d.deleteConfirmTitle}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink-900/40 p-4" role="dialog" aria-modal="true">
+          <div className="card app-card w-full max-w-md">
+            <h3 className="app-section-title">{d.deleteConfirmTitle}</h3>
             <p className="mt-2 text-sm text-ink-700">{d.deleteConfirmBody}</p>
             <div className="mt-5 flex gap-3">
               <button className="btn-danger flex-1" onClick={() => void remove(confirmDelete.id)}>{t.common.confirm}</button>
