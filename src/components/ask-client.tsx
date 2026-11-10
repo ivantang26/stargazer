@@ -266,12 +266,12 @@ export default function AskClient(props: AskProps) {
           <div className="border-b border-line bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
             {banner.kind === "quota_exceeded" ? (
               <>
-                <strong>{a.quotaExhaustedTitle}</strong> — {a.quotaExhaustedBody}{" "}
+                <strong>{a.quotaExhaustedTitle}</strong>: {a.quotaExhaustedBody}{" "}
                 {banner.extra?.resetDate ? `(${a.resetsOn} ${String(banner.extra.resetDate).slice(0, 10)})` : null}{" "}
                 <Link href="/app/billing" className="font-medium underline">{a.upgradeCta}</Link>
               </>
             ) : banner.kind === "concurrency_limit" ? (
-              <><strong>{a.concurrencyTitle}</strong> — {a.concurrencyBody}</>
+              <><strong>{a.concurrencyTitle}</strong>: {a.concurrencyBody}</>
             ) : (
               (t.errors as Record<string, string>)[banner.kind] ?? t.errors.bad_request
             )}

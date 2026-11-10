@@ -1,5 +1,7 @@
 import type { Config } from "tailwindcss";
 
+// Public semantic tokens use `ps`; the legacy names (navy, paper, ink, line)
+// carry the warm workspace palette.
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -25,27 +27,40 @@ const config: Config = {
           300: "#9A9C94",
         },
         line: "#DDDDD6",
+        // Public-site semantic tokens; values (and dark mode) live in globals.css.
+        ps: {
+          bg: "var(--bg)",
+          surface: "var(--surface)",
+          sunk: "var(--surface-2)",
+          ink: "var(--ink)",
+          muted: "var(--muted)",
+          line: "var(--line)",
+          accent: "var(--accent)",
+          "accent-ink": "var(--accent-ink)",
+          "accent-soft": "var(--accent-soft)",
+          warn: "var(--warn)",
+          "warn-soft": "var(--warn-soft)",
+          danger: "var(--danger)",
+          "danger-soft": "var(--danger-soft)",
+        },
       },
       fontFamily: {
         sans: [
-          "ui-sans-serif",
-          "system-ui",
-          "-apple-system",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "Noto Sans",
+          "var(--font-geist-sans)",
           "PingFang TC",
           "Microsoft JhengHei",
+          "Noto Sans TC",
+          "ui-sans-serif",
+          "system-ui",
           "sans-serif",
         ],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "SFMono-Regular", "monospace"],
       },
       maxWidth: {
         content: "72rem",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(23, 25, 39, 0.05), 0 8px 24px rgba(11, 17, 48, 0.07)",
+        card: "0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 16px rgba(24, 24, 27, 0.05)",
       },
     },
   },

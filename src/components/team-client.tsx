@@ -225,7 +225,7 @@ export default function TeamClient({
               <div>
                 <label htmlFor="tr-to" className="label">{tm.inviteEmail}</label>
                 <select id="tr-to" value={transferTo} onChange={(e) => setTransferTo(e.target.value)} className="input">
-                  <option value="">—</option>
+                  <option value="">-</option>
                   {members.filter((m) => m.id !== myUserId && m.verified).map((m) => (
                     <option key={m.id} value={m.id}>{m.email}</option>
                   ))}
