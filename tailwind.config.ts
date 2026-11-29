@@ -1,47 +1,57 @@
 import type { Config } from "tailwindcss";
 
-// Public semantic tokens use `ps`; the legacy names (navy, paper, ink, line)
-// carry the warm workspace palette.
+// Legacy semantic names (navy, accent, paper, ink, line) carry the shared
+// palette; the Observing Log world tunes them in one place here. Public-site
+// tokens use `ps` and resolve to CSS variables in globals.css.
 const config: Config = {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {
         navy: {
-          950: "#171816",
-          900: "#232421",
-          800: "#343630",
-          700: "#484a43",
+          950: "#0b0f24",
+          900: "#10142e",
+          800: "#1a2044",
+          700: "#2a3160",
         },
         accent: {
-          soft: "#eee4ce",
-          400: "#d9b36a",
-          500: "#c99b3f",
-          600: "#765714",
+          soft: "#e9e5f8",
+          400: "#7a6ce0",
+          500: "#4635b8",
+          600: "#38299b",
         },
-        paper: "#F4F3EF",
+        paper: "#f7f4ec",
         ink: {
-          900: "#232421",
-          700: "#54564F",
-          500: "#70736A",
-          300: "#9A9C94",
+          900: "#1d2135",
+          700: "#454a63",
+          500: "#5e6379",
+          300: "#9ba0b5",
         },
-        line: "#DDDDD6",
-        // Public-site semantic tokens; values (and dark mode) live in globals.css.
+        line: "#ded9c6",
+        // Public-site semantic tokens; values live in globals.css.
+        // (The `.public-site` scope re-tunes every var to graphite-dark;
+        // the workspace keeps the paper values from `:root`.)
         ps: {
           bg: "var(--bg)",
           surface: "var(--surface)",
+          raised: "var(--surface-3)",
           sunk: "var(--surface-2)",
           ink: "var(--ink)",
+          "ink-soft": "var(--ink-soft)",
           muted: "var(--muted)",
           line: "var(--line)",
+          "line-strong": "var(--line-strong)",
           accent: "var(--accent)",
           "accent-ink": "var(--accent-ink)",
           "accent-soft": "var(--accent-soft)",
+          "accent-text": "var(--accent-text)",
+          ice: "var(--ice)",
+          "ice-soft": "var(--ice-soft)",
           warn: "var(--warn)",
           "warn-soft": "var(--warn-soft)",
           danger: "var(--danger)",
           "danger-soft": "var(--danger-soft)",
+          ok: "var(--ok)",
         },
       },
       fontFamily: {
@@ -60,11 +70,13 @@ const config: Config = {
         content: "72rem",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 16px rgba(24, 24, 27, 0.05)",
+        card: "0 2px 4px rgba(16, 20, 46, 0.06), 0 16px 40px -16px rgba(16, 20, 46, 0.24)",
+        // Featured-ring glow on the graphite field (pricing, satellites).
+        glow: "0 0 0 1px rgba(165, 149, 248, 0.35), 0 8px 40px -8px rgba(165, 149, 248, 0.25)",
       },
     },
   },
-  plugins: [],
+  plugins: [require("tailwindcss-animate")],
 };
 
 export default config;

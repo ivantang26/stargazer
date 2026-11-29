@@ -17,6 +17,13 @@ export default function Reveal() {
       nodes.forEach((n) => n.classList.add("is-in"));
       return;
     }
+    // Capture affordance (?noanim): settle every entrance immediately so
+    // full-page screenshots record the finished page. Inert for visitors.
+    if (typeof window !== "undefined" && window.location.search.includes("noanim")) {
+      document.documentElement.classList.add("no-anim");
+      nodes.forEach((n) => n.classList.add("is-in"));
+      return;
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {

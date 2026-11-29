@@ -41,6 +41,9 @@ export const zhHant: Dict = {
     supportChannel: "支援",
     mostPopular: "最受歡迎",
     home: "主頁",
+    motion: "動態效果",
+    followSystem: "跟隨系統",
+    reduceMotion: "減少動態",
   },
   nav: {
     product: "產品",
@@ -56,6 +59,7 @@ export const zhHant: Dict = {
     security: "安全",
     privacy: "私隱",
     terms: "條款",
+    menu: "選單",
   },
   footer: {
     tagline: "為小團隊而設的實用 AI 軟件。天生雙語：英文及繁體中文。",
@@ -108,6 +112,8 @@ export const zhHant: Dict = {
     ctaBody: "十四天免費，含一個席位，無需信用卡。",
     liveLabel: "就示例文件提問",
     liveCta: "提問",
+    exampleLabel: "示例記錄",
+    servicesLabel: "知識工作台的功能",
   },
   product: {
     metaTitle: "知識工作區 | Stargazer",

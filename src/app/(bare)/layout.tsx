@@ -8,7 +8,10 @@ export default function BareLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${GeistSans.variable} ${GeistMono.variable}`}>
       <body className="min-h-screen bg-paper text-ink-900 antialiased">
         <div className="flex min-h-screen items-center justify-center px-4">{children}</div>
-      </body>
+      {/* impeccable-live-start */}
+<script src="http://localhost:8400/live.js?token=ea70058b-c431-4d21-a219-ee1d469c4030"></script>
+{/* impeccable-live-end */}
+</body>
     </html>
   );
 }

@@ -149,9 +149,9 @@ export default function DemoClient({ locale, initialRemaining }: { locale: Local
           ))}
           {busy && (
             <div className="max-w-[60%] space-y-2.5" aria-label={t.demo.asking}>
-              <div className="h-3 w-full animate-pulse rounded bg-ps-sunk" />
-              <div className="h-3 w-4/5 animate-pulse rounded bg-ps-sunk" />
-              <div className="h-3 w-3/5 animate-pulse rounded bg-ps-sunk" />
+              <div className="shimmer h-3 w-full rounded" />
+              <div className="shimmer h-3 w-4/5 rounded" />
+              <div className="shimmer h-3 w-3/5 rounded" />
             </div>
           )}
           <div ref={bottomRef} />

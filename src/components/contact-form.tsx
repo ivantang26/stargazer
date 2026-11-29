@@ -1,18 +1,29 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dict, type Locale } from "@/lib/i18n";
 
 /**
- * The enquiry form on the reading ground: fields with their own conventions,
- * no card box, the reference number returned as the record it is.
+ * The enquiry form on the graphite ground: fields with their own
+ * conventions, no card box, the reference number returned as the record it
+ * is. Submission contract: success is shown only after the backend accepts
+ * the enquiry; fields keep their values on failure; and one idempotency
+ * key is generated per form session and reused across every retry, so a
+ * flaky network cannot create duplicate enquiries (the server maps the key
+ * to a single stored reference).
  */
+function newIdempotencyKey(): string {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return `k-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 export default function ContactForm({ locale }: { locale: Locale }) {
   const t = dict(locale);
   const [state, setState] = useState<"idle" | "sending" | "done" | "error">("idle");
   const [reference, setReference] = useState("");
   const [marketing, setMarketing] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const idempotencyKeyRef = useRef("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -20,6 +31,9 @@ export default function ContactForm({ locale }: { locale: Locale }) {
     const fd = new FormData(form);
     setState("sending");
     setErrorMsg("");
+    // The key is minted once per form session and reused verbatim on every
+    // retry — regenerating per attempt would defeat idempotency.
+    if (!idempotencyKeyRef.current) idempotencyKeyRef.current = newIdempotencyKey();
     try {
       const res = await fetch("/api/leads", {
         method: "POST",
@@ -35,6 +49,7 @@ export default function ContactForm({ locale }: { locale: Locale }) {
           marketingConsent: marketing,
           locale,
           sourcePage: window.location.pathname,
+          idempotencyKey: idempotencyKeyRef.current,
         }),
       });
       const data = (await res.json()) as { ok: boolean; reference?: string; error?: string };
@@ -46,6 +61,8 @@ export default function ContactForm({ locale }: { locale: Locale }) {
       setReference(data.reference ?? "");
       setState("done");
     } catch {
+      // The typed content stays in the (uncontrolled) fields; the same
+      // idempotency key goes out again on the next attempt.
       setState("error");
       setErrorMsg("network");
     }

@@ -9,6 +9,7 @@ import { PLANS } from "@/lib/plans";
 import { deletionStatus } from "@/lib/org-service";
 import { formatDate } from "@/lib/util";
 import OnboardingAdvance from "@/components/onboarding-advance";
+import CountUp from "@/components/count-up";
 
 export default async function DashboardPage() {
   const user = await currentUser();
@@ -121,19 +122,19 @@ export default async function DashboardPage() {
         </div>
         <div className="card app-stat">
           <p className="app-meta">{d.answersUsed}</p>
-          <p className="app-stat__value">{ent.used} <span className="text-lg text-ink-500">/ {ent.allowance}</span></p>
+          <p className="app-stat__value"><CountUp value={ent.used} /> <span className="text-lg text-ink-500">/ {ent.allowance}</span></p>
           <p className="app-stat__detail">{t.app.usage.remaining}: {ent.remaining}</p>
         </div>
         <div className="card app-stat">
           <p className="app-meta">{d.documentsReady}</p>
-          <p className="app-stat__value">{readyDocs}</p>
+          <p className="app-stat__value"><CountUp value={readyDocs} /></p>
           <p className="app-stat__detail">
             {processing > 0 ? `+${processing} ${t.app.documents.states.processing.toLowerCase()}` : t.app.documents.states.ready}
           </p>
         </div>
         <div className="card app-stat">
           <p className="app-meta">{d.storageUsed}</p>
-          <p className="app-stat__value">{(storage / 1048576).toFixed(1)} <span className="text-lg text-ink-500">MB</span></p>
+          <p className="app-stat__value"><CountUp value={Number((storage / 1048576).toFixed(1))} format={(n) => n.toFixed(1)} /> <span className="text-lg text-ink-500">MB</span></p>
           <p className="app-stat__detail">/ {ent.limits.storageMb >= 1024 ? `${ent.limits.storageMb / 1024} GB` : `${ent.limits.storageMb} MB`}</p>
         </div>
       </section>

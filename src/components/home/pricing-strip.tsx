@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import { dict, type Locale } from "@/lib/i18n";
 import { PLANS } from "@/lib/plans";
+import Scramble from "@/components/scramble";
 
 /**
  * Pricing summary: the three self-service plans side by side with Team
@@ -27,9 +28,14 @@ export default function PricingStrip({
       <div className={`ps-container ${hideHeader ? "py-12" : "py-20 md:py-28"}`}>
         {!hideHeader && (
           <>
-            <h2 className="text-3xl font-semibold tracking-tight text-ps-ink md:text-4xl" data-reveal>
-              {t.home.pricingTitle}
-            </h2>
+            <div data-reveal>
+              <p className="g-eyebrow" aria-hidden="true">
+                <Scramble text={`03 · ${t.home.pricingTitle}`} />
+              </p>
+              <h2 className="mt-3 text-3xl font-semibold tracking-tight text-ps-ink md:text-4xl">
+                {t.home.pricingTitle}
+              </h2>
+            </div>
             <p className="mt-3 max-w-[60ch] text-[15px] text-ps-muted" data-reveal>
               {t.pricing.currencyNote}
             </p>
@@ -40,7 +46,8 @@ export default function PricingStrip({
           {plans.map(({ plan, price, unit, note, featured }, i) => (
             <div
               key={plan.id}
-              className={`flex flex-col rounded-[var(--r-lg)] border p-6 ${featured ? "border-ps-accent bg-ps-bg ring-1 ring-ps-accent" : "border-ps-line bg-ps-bg"}`}
+              data-spotlight
+              className={`lift flex flex-col rounded-[var(--r-lg)] border p-6 ${featured ? "border-ps-accent bg-ps-bg shadow-glow" : "border-ps-line bg-ps-bg"}`}
               data-reveal
               style={{ ["--reveal-delay" as string]: `${i * 70}ms` }}
             >
@@ -66,7 +73,7 @@ export default function PricingStrip({
           ))}
         </div>
 
-        <div className="mt-4 flex flex-col gap-3 rounded-[var(--r-lg)] border border-ps-line bg-ps-bg p-6 md:flex-row md:items-center md:justify-between" data-reveal>
+        <div className="lift mt-4 flex flex-col gap-3 rounded-[var(--r-lg)] border border-ps-line bg-ps-bg p-6 md:flex-row md:items-center md:justify-between" data-reveal data-spotlight>
           <div>
             <h3 className="text-[15px] font-semibold text-ps-ink">{zh ? PLANS.business.nameZh : PLANS.business.nameEn}</h3>
             <p className="mt-1 text-[14px] text-ps-muted">{t.pricing.planBusinessTagline}</p>

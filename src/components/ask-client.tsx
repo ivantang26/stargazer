@@ -295,6 +295,11 @@ export default function AskClient(props: AskProps) {
                   {m.status === "generating" ? (
                     <div>
                       <p className="app-meta" role="status">{a.generating}</p>
+                      <div className="mt-3 space-y-2.5" aria-hidden="true">
+                        <div className="shimmer h-3 w-11/12 rounded-sm" />
+                        <div className="shimmer h-3 w-4/5 rounded-sm" />
+                        <div className="shimmer h-3 w-3/5 rounded-sm" />
+                      </div>
                       <button type="button" onClick={() => void cancel(m.request_id)} className="btn-ghost mt-2 text-xs text-red-700">
                         {a.cancelGeneration}
                       </button>
@@ -329,7 +334,7 @@ export default function AskClient(props: AskProps) {
                       )}
                       <div className="answer-actions">
                         <button type="button" onClick={() => void copyWithSources(m)} className="btn-ghost text-xs">
-                          {copiedId === m.id ? t.common.copied : a.copyAnswer}
+                          {copiedId === m.id ? <span className="copy-flash">{t.common.copied}</span> : a.copyAnswer}
                         </button>
                         {activeId && (
                           <a href={`/api/conversations/${activeId}/export`} className="btn-ghost text-xs">{a.exportConversation}</a>

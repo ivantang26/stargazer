@@ -5,3 +5,10 @@ node_modules/
 next-env.d.ts
 .DS_Store
 .taste-skill/
+
+# Local agent tooling (not product code)
+.agents/
+.claude/
+.codex/
+.qoder/
+.impeccable/

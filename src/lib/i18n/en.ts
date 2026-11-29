@@ -39,6 +39,9 @@ export const en = {
     supportChannel: "Support",
     mostPopular: "Most popular",
     home: "Home",
+    motion: "Motion",
+    followSystem: "Follow system",
+    reduceMotion: "Reduce motion",
   },
   nav: {
     product: "Product",
@@ -54,6 +57,7 @@ export const en = {
     security: "Security",
     privacy: "Privacy",
     terms: "Terms",
+    menu: "Menu",
   },
   footer: {
     tagline: "Practical AI software for small teams. Bilingual by design: English and Traditional Chinese.",
@@ -131,6 +135,8 @@ export const en = {
     ctaBody: "Fourteen days free, one seat included, no card required.",
     liveLabel: "Ask the sample documents",
     liveCta: "Ask",
+    exampleLabel: "Example entry",
+    servicesLabel: "What the Knowledge Workspace does",
   },
   product: {
     metaTitle: "Knowledge Workspace | Stargazer",

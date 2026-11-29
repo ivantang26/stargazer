@@ -42,7 +42,7 @@ export default async function ResourcesPage({ params }: { params: { locale: stri
                 <Link
                   key={e.slug}
                   href={`/${locale}/resources/${e.slug}`}
-                  className="group flex flex-col rounded-[var(--r-lg)] border border-ps-line bg-ps-surface p-6 transition hover:border-ps-accent"
+                  className="lift group flex flex-col rounded-[var(--r-lg)] border border-ps-line bg-ps-surface p-6 transition hover:border-ps-accent"
                   data-reveal
                   style={{ ["--reveal-delay" as string]: `${(i % 2) * 60}ms` }}
                 >

@@ -3,73 +3,247 @@
 @tailwind utilities;
 
 /* ============================================================
-   Tokens
-   One neutral (zinc) scale, one green accent, two radii:
-   --r-sm (8px) for buttons, inputs, chips; --r-lg (14px) for
-   panels and images. The workspace stays light; the public
-   site follows the system colour scheme.
+   The Observing Log — Stargazer's visual world.
+
+   One night at the telescope: a deep navy field (the sky)
+   above warm-white paper (the log), ruled together by hairline
+   lines and tick marks. One blue-violet ink carries actions,
+   stamps, and selection. Geist Sans works the interface;
+   Archivo speaks the print voice; STIX Two Text is the
+   document's own serif; Geist Mono records time, entry
+   numbers, and plate references.
+
+   Radii stay quiet (6px controls, 10px panels) — the world is
+   ruled paper, not bubbles. Elevation is declared once as a
+   soft offset shadow for elements that truly float.
    ============================================================ */
-:root {
-  /* Workspace stays on the warm ink/paper ramp with a brass action accent. */
-  --bg-app: #f4f3ef;
-  --surface-app: #fbfaf7;
-  --surface-raised-app: #ecebe6;
-  --ink-app: #232421;
-  --ink-soft-app: #54564f;
-  --ink-muted-app: #70736a;
-  --accent: #c99b3f;
-  --accent-text: #765714;
-  --accent-ink: #171207;
-  --accent-soft: #eee4ce;
-  --line-app: #ddddd6;
-  --font-display: "Erode", "Noto Serif TC", Georgia, serif;
-  --font-body: ui-sans-serif, system-ui, "Segoe UI", "Noto Sans", "PingFang TC", "Microsoft JhengHei", sans-serif;
-  --r-sm: 8px;
-  --r-lg: 14px;
-  --radius: var(--r-lg);
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/stix-two-text-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "STIX Two Text";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("/fonts/stix-two-text-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 
-.public-site {
-  --bg: #fafaf9;
-  --surface: #ffffff;
-  --surface-2: #f2f2f3;
-  --ink: #18181b;
-  --muted: #5f5f68;
-  --line: #e4e4e7;
-  --accent: #1f7a55;
+:root {
+  /* The night field */
+  --night: #10142e;
+  --night-raised: #1a2044;
+  --night-ink: #eeecdf;
+  --night-soft: #b7b8cd;
+  --night-faint: rgba(238, 236, 223, 0.16);
+  --night-accent: #a89df6;
+
+  /* The paper */
+  --bg: #faf8f1;
+  --surface: #fffdf6;
+  --surface-2: #f1edde;
+
+  /* Ink */
+  --ink: #1d2135;
+  --ink-soft: #454a63;
+  --muted: #5e6379;
+
+  /* The one blue-violet ink */
+  --accent: #4635b8;
+  --accent-strong: #36299b;
   --accent-ink: #ffffff;
-  --accent-soft: #e6f2ec;
+  --accent-soft: #e9e5f8;
+
+  /* Semantics */
   --warn: #8a5300;
-  --warn-soft: #fbf1df;
-  --danger: #b42318;
-  --danger-soft: #fdecea;
-  --shadow: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -8px rgba(24, 24, 27, 0.1);
-  --invert-bg: #18181b;
-  --invert-ink: #fafaf9;
+  --warn-soft: #f6ecd8;
+  --danger: #b3261e;
+  --danger-soft: #f9e5e1;
+  --ok: #22764a;
+
+  --line: #ded9c6;
+  --line-strong: #c9c2a8;
+
+  --shadow: 0 2px 4px rgba(16, 20, 46, 0.05), 0 12px 32px -12px rgba(16, 20, 46, 0.18);
+
+  /* Type voices */
+  --font-display: "Archivo", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", ui-sans-serif, sans-serif;
+  --font-doc: "STIX Two Text", "Noto Serif TC", "PingFang TC", Georgia, serif;
+
+  /* Quiet radii: ruled paper, not bubbles */
+  --r-sm: 6px;
+  --r-lg: 10px;
+  --radius: var(--r-lg);
+
+  /* One motion clock */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --t-fast: 150ms;
+  --t-med: 320ms;
+  --t-slow: 560ms;
+
+  /* Workspace aliases (paper world, violet ink) */
+  --bg-app: #f7f4ec;
+  --surface-app: #fffdf6;
+  --surface-raised-app: #efeadc;
+  --ink-app: #1d2135;
+  --ink-soft-app: #454a63;
+  --ink-muted-app: #5e6379;
+  --accent-text: #38299b;
+  --line-app: #ded9c6;
+
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  .public-site {
-    --bg: #0f0f11;
-    --surface: #17171a;
-    --surface-2: #1f1f23;
-    --ink: #f2f2f3;
-    --muted: #a1a1aa;
-    --line: #2b2b30;
-    --accent: #4cbf8a;
-    --accent-ink: #07130d;
-    --accent-soft: #13291f;
-    --warn: #f0b860;
-    --warn-soft: #2a2114;
-    --danger: #f28b82;
-    --danger-soft: #2c1716;
-    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -8px rgba(0, 0, 0, 0.5);
-    --invert-bg: #1f1f23;
-    --invert-ink: #f2f2f3;
-    color-scheme: dark;
-  }
+/* ============================================================
+   The public site: graphite observatory.
+
+   The same token names, re-tuned inside the `.public-site`
+   scope only — the workspace (`.app-site`) keeps the paper
+   values above. Four layered charcoal surfaces replace the
+   paper; one restrained violet and one ice-blue carry intent;
+   glass, aurora, and the stationary grid are declared here so
+   every component reads the same values.
+
+   Interactive state tokens are explicit (technique 10): hover
+   wash, active wash, focus ring, disabled opacity, and glass
+   borders are named values, not ad-hoc literals.
+   ============================================================ */
+.public-site {
+  /* Layered charcoal surfaces — four steps, deepest first */
+  --bg: #0a0c10;            /* page base */
+  --surface: #12151c;       /* panels */
+  --surface-2: #0d0f14;     /* sunk rows, inputs (darker than panels) */
+  --surface-3: #1a1f29;     /* raised: hovers, pills, the mobile sheet */
+
+  /* Ink */
+  --ink: #e9ecf4;
+  --ink-soft: #9aa3b5;
+  --muted: #6d7688;
+
+  /* Hairlines */
+  --line: rgba(233, 236, 244, 0.09);
+  --line-strong: rgba(233, 236, 244, 0.18);
+
+  /* The restrained violet — same hue family as the workspace ink,
+     lifted for the dark field; hover brightens, never shifts hue. */
+  --accent: #a595f8;
+  --accent-strong: #b9acfa;
+  --accent-ink: #0b0d12;
+  --accent-soft: rgba(165, 149, 248, 0.14);
+  --accent-text: #bcaefb;
+
+  /* Ice-blue: the secondary voice — data in motion, states, hints */
+  --ice: #7cc4f8;
+  --ice-soft: rgba(124, 196, 248, 0.13);
+
+  /* Night-band tokens (hero, page heroes, footer) — the deepest layer */
+  --night: #06070a;
+  --night-raised: #12151c;
+  --night-ink: #e9ecf4;
+  --night-soft: #9aa3b5;
+  --night-faint: rgba(233, 236, 244, 0.12);
+  --night-accent: #a595f8;
+
+  /* Semantic states (washes are low-alpha, never solid pastels) */
+  --warn: #d9a24a;
+  --warn-soft: rgba(217, 162, 74, 0.13);
+  --danger: #f07f7f;
+  --danger-soft: rgba(240, 127, 127, 0.13);
+  --ok: #5ecf8f;
+
+  /* Explicit interactive state tokens (technique 10) */
+  --hover-wash: rgba(233, 236, 244, 0.06);
+  --active-wash: rgba(233, 236, 244, 0.1);
+  --disabled-opacity: 0.45;
+
+  /* Glass (technique 2): navigation and selected surfaces */
+  --glass-bg: rgba(9, 11, 15, 0.72);
+  --glass-border: rgba(233, 236, 244, 0.09);
+
+  /* Stationary grid + aurora (technique 5) */
+  --grid-line: rgba(233, 236, 244, 0.045);
+  --aurora-violet: rgba(122, 108, 224, 0.14);
+  --aurora-ice: rgba(124, 196, 248, 0.1);
+
+  --shadow: 0 2px 4px rgba(0, 0, 0, 0.4), 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+
+  color-scheme: dark;
+}
+.public-site ::selection {
+  background: rgba(165, 149, 248, 0.32);
+  color: var(--ink);
+}
+/* Dark form controls: the shared control classes retuned in scope. */
+.public-site .input {
+  background: var(--surface-2);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.public-site .input::placeholder {
+  color: var(--muted);
+}
+.public-site .input:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.public-site .label {
+  color: var(--ink-soft);
+}
+.public-site .btn-secondary {
+  background: var(--surface);
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.public-site .btn-secondary:hover {
+  border-color: var(--ink-soft);
+  background: var(--surface-3);
+}
+.public-site .btn-ghost {
+  color: var(--ink-soft);
+}
+.public-site .btn-ghost:hover {
+  background: var(--hover-wash);
+  color: var(--ink);
+}
+.public-site .prose-stargazer p,
+.public-site .prose-stargazer li {
+  color: var(--ink-soft);
+}
+/* Status tags on dark: wash + colored text, never color alone (dot in text). */
+.public-site .ui-tag {
+  background: var(--surface-3);
+  color: var(--ink-soft);
+}
+.public-site .ui-tag--ok {
+  background: rgba(94, 207, 143, 0.13);
+  color: var(--ok);
+}
+.public-site .btn-primary:hover {
+  background: var(--accent-strong);
 }
 
 @layer base {
@@ -91,15 +265,19 @@
     text-wrap: balance;
   }
   ::selection {
-    background: var(--accent-soft);
-    color: var(--ink-app);
-  }
-  .public-site ::selection {
+    background: #d9d2f4;
     color: var(--ink);
+  }
+  input,
+  textarea {
+    caret-color: var(--accent);
   }
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+  .public-site a {
+    text-underline-offset: 3px;
   }
   @media (prefers-reduced-motion: reduce) {
     html {
@@ -116,6 +294,120 @@
 }
 
 @layer components {
+  /* ---------- interaction utilities (graphite observatory tuning) ---------- */
+  /* Sticky masthead glass (technique 2): translucent charcoal + blur.
+     Fallback for browsers without backdrop-filter is an opaque surface. */
+  .ps-nav-glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    backdrop-filter: blur(16px) saturate(1.3);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .ps-nav-glass {
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+    }
+  }
+  /* Glass panel for selected surfaces (service content, floating cards). */
+  .g-glass {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+    backdrop-filter: blur(14px) saturate(1.2);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-lg);
+  }
+  /* Survey dot grid: static measured geometry (never animated). */
+  .hero-dots {
+    background-image: radial-gradient(rgba(233, 236, 244, 0.05) 1px, transparent 1.4px);
+    background-size: 26px 26px;
+    background-position: 13px 13px;
+  }
+  /* The stationary grid (technique 5): hairline survey lines, 48px pitch.
+     Static by definition — only the aurora above it drifts, slowly. */
+  .g-grid {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    background-position: center top;
+  }
+  /* Subtle aurora (technique 5): two vast, faint fields — violet and ice —
+     drifting over minutes, always behind content, never over text. The
+     shared motion policy collapses or pauses it (data-motion/data-visible). */
+  .g-aurora {
+    background-image:
+      radial-gradient(52rem 34rem at 82% 8%, var(--aurora-violet), transparent 64%),
+      radial-gradient(44rem 30rem at 12% 88%, var(--aurora-ice), transparent 66%);
+  }
+  /* Spring lift for interactive cards that keep a CSS-only hover (the
+     Motion-driven cards use SpringCard). Uses the state tokens. */
+  .lift {
+    transition: transform 380ms var(--spring), border-color 160ms ease, background-color 160ms ease, box-shadow 380ms var(--spring);
+  }
+  .lift:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+  /* Skeleton shimmer: a sweep across charcoal bars while data arrives —
+     only ever attached to genuine async loading states. */
+  .shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--surface-3) 25%,
+      color-mix(in srgb, var(--surface-2) 55%, transparent) 50%,
+      var(--surface-3) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+  /* Spotlight wash (technique 6): pointer-following radial on committed
+     cards, driven by one page-level listener (SpotlightLayer). The keyboard
+     equivalent: focus-within lights the same wash, centered, so tabbing
+     through the grid reads as the same state. */
+  [data-spotlight] {
+    position: relative;
+    background-image: radial-gradient(
+      520px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+      var(--accent-soft),
+      transparent 62%
+    );
+    transition: box-shadow 260ms var(--ease-out);
+  }
+  [data-spotlight]:focus-within {
+    background-image: radial-gradient(
+      520px circle at 50% 12%,
+      var(--accent-soft),
+      transparent 62%
+    );
+  }
+  [data-spotlight]:focus-within,
+  [data-spotlight]:hover {
+    box-shadow: inset 0 0 0 1px var(--glass-border), var(--shadow);
+  }
+  /* Sliding pill behind the workspace rail's current link. */
+  .app-nav {
+    position: relative;
+  }
+  .app-nav__pill {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 0;
+    border-radius: var(--r-sm);
+    border: 1px solid rgba(168, 157, 246, 0.42);
+    background: rgba(168, 157, 246, 0.12);
+    transition: transform 380ms var(--spring), height 380ms var(--spring);
+    pointer-events: none;
+  }
+  .app-nav--pill-ready .app-nav__link {
+    position: relative;
+    z-index: 1;
+  }
+  .app-nav--pill-ready .app-nav__link[aria-current="page"] {
+    border-color: transparent;
+    background: transparent;
+  }
+
   /* ---------- shared controls (workspace + public) ---------- */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap px-4 py-2.5 text-sm font-medium transition active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
@@ -124,7 +416,7 @@
     color: var(--accent-ink);
   }
   .btn-primary:hover {
-    filter: brightness(1.08);
+    background: var(--accent-strong);
   }
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 whitespace-nowrap border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-900 transition hover:border-ink-300 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
@@ -172,6 +464,43 @@
     color: var(--ink-app);
   }
 
+  /* ---------- the night field: bands, rules, stars ---------- */
+  .night {
+    background: var(--night);
+    color: var(--night-ink);
+    position: relative;
+  }
+  /* The sky line: a ruled boundary with survey tick marks (engraved precision). */
+  .sky-line {
+    position: relative;
+    height: 0;
+    border-top: 1px solid var(--line-strong);
+  }
+  .sky-line::before {
+    content: "";
+    position: absolute;
+    inset: -4px 0 auto;
+    height: 9px;
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--line-strong) 0 1px,
+      transparent 1px 96px
+    );
+    background-size: 96px 5px;
+    background-repeat: repeat-x;
+    opacity: 0.9;
+  }
+  .night .sky-line {
+    border-top-color: var(--night-faint);
+  }
+  .night .sky-line::before {
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--night-faint) 0 1px,
+      transparent 1px 96px
+    );
+  }
+
   /* ---------- public site: frame ---------- */
   .ps-container {
     width: 100%;
@@ -185,13 +514,13 @@
     }
   }
   .ps-link {
-    color: var(--muted);
+    color: var(--night-soft);
     font-size: 15px;
     font-weight: 500;
-    transition: color 150ms ease;
+    transition: color var(--t-fast) ease;
   }
   .ps-link:hover {
-    color: var(--ink);
+    color: var(--night-ink);
   }
   .ps-action {
     display: inline-flex;
@@ -205,10 +534,10 @@
     font-size: 15px;
     font-weight: 500;
     padding: 10px 16px;
-    transition: filter 150ms ease, transform 150ms ease;
+    transition: background var(--t-fast) ease, transform var(--t-fast) ease;
   }
   .ps-action:hover {
-    filter: brightness(1.08);
+    background: var(--accent-strong);
   }
   .ps-action:active {
     transform: translateY(1px);
@@ -226,18 +555,68 @@
     font-size: 15px;
     font-weight: 500;
     padding: 9px 16px;
-    transition: border-color 150ms ease, transform 150ms ease;
+    transition: border-color var(--t-fast) ease, transform var(--t-fast) ease;
   }
   .ps-secondary:hover {
-    border-color: var(--muted);
+    border-color: var(--ink-soft);
   }
   .ps-secondary:active {
     transform: translateY(1px);
+  }
+  /* Secondary action on the night field */
+  .ps-secondary--night {
+    border-color: color-mix(in srgb, var(--night-ink) 38%, transparent);
+    background: transparent;
+    color: var(--night-ink);
+  }
+  .ps-secondary--night:hover {
+    border-color: var(--night-ink);
+    background: color-mix(in srgb, var(--night-ink) 6%, transparent);
   }
   .ps-panel {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
+  }
+
+  /* The log panel header: functional mono datum, not decoration */
+  .log-mast {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 16px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .log-mast strong {
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+
+  /* Display voice */
+  .display {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+    font-weight: 600;
+  }
+  .display-md {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  /* The document's own voice: passages and answers read as documents */
+  .doc-voice {
+    font-family: var(--font-doc);
+    font-size: 16.5px;
+    line-height: 1.65;
   }
 
   /* ---------- product fragments: the real answer UI ---------- */
@@ -271,8 +650,8 @@
     white-space: nowrap;
   }
   .ui-tag--ok {
-    background: var(--accent-soft);
-    color: var(--accent);
+    background: #e2efe4;
+    color: var(--ok);
   }
   .ui-q {
     font-size: 15px;
@@ -292,9 +671,9 @@
     padding: 0 4px;
     align-items: center;
     justify-content: center;
-    border-radius: 5px;
+    border-radius: 4px;
     background: var(--accent-soft);
-    color: var(--accent);
+    color: var(--accent-text);
     font-family: var(--font-geist-mono), ui-monospace, monospace;
     font-size: 11px;
     font-weight: 600;
@@ -362,7 +741,7 @@
     font-weight: 600;
     color: var(--ink);
     padding: 12px 16px 12px 0;
-    border-bottom: 1px solid var(--line);
+    border-bottom: 1px solid var(--line-strong);
   }
   .doctable td {
     padding: 12px 16px 12px 0;
@@ -393,56 +772,168 @@
     transform: rotate(45deg);
   }
 
-  /* ---------- entrance motion (gated; reduced motion = finished page) ---------- */
+  /* ---------- entrance motion: one grammar, staggered per section ----------
+     Hidden initial states are gated twice: the OS media query AND the
+     shared motion policy (`html[data-motion="full"]`, set before first
+     paint by an inline bootstrap in each root layout). No script → content
+     is simply visible. Reduced mode settles everything instantly. */
+  /* Capture affordance: ?noanim settles every entrance (see Reveal). */
+  .no-anim [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  /* The shared policy's reduced level: entrances settle, shimmer and the
+     aurora stop, the brand orbit renders drawn — content is never hidden. */
+  html[data-motion="reduced"] [data-reveal],
+  html[data-motion="reduced"] .word,
+  html[data-motion="reduced"] .rise {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+  html[data-motion="reduced"] .shimmer,
+  html[data-motion="reduced"] .g-aurora {
+    animation: none !important;
+  }
+  html[data-motion="reduced"] .star-draw circle,
+  html[data-motion="reduced"] .star-draw ellipse {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  /* A hidden document pauses the one continuously decorative CSS layer
+     (the aurora). Functional feedback (async shimmer) and one-shot
+     entrances continue; the WebGL scene pauses itself on the same event. */
+  html[data-visible="false"] .g-aurora {
+    animation-play-state: paused !important;
+  }
   @media (prefers-reduced-motion: no-preference) {
-    [data-reveal] {
+    html[data-motion="full"] [data-reveal] {
       opacity: 0;
       transform: translateY(12px);
-      transition: opacity 520ms cubic-bezier(0.16, 1, 0.3, 1), transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+      transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
       transition-delay: var(--reveal-delay, 0ms);
     }
-    [data-reveal].is-in {
+    html[data-motion="full"] [data-reveal].is-in {
       opacity: 1;
       transform: none;
     }
+    /* The signature move: a log entry materializes, then its citation stamps in. */
+    @keyframes log-entry {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+        clip-path: inset(0 0 100% 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        clip-path: inset(0 0 -8% 0);
+      }
+    }
+    @keyframes stamp-in {
+      0% {
+        opacity: 0;
+        transform: scale(1.5) rotate(-6deg);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(0.96) rotate(1deg);
+      }
+      100% {
+        opacity: 1;
+        transform: none;
+      }
+    }
+    .log-entry-fresh {
+      animation: log-entry var(--t-slow) var(--ease-out) both;
+    }
+    .log-entry-fresh .stamp-cite {
+      animation: stamp-in 420ms var(--ease-out) 260ms both;
+    }
+    /* The night's arrival: one rehearsed entrance for the hero promise.
+       Content-visible by default (fill-mode both, CSS-only, no JS gate). */
+    @keyframes rise-in {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+        clip-path: inset(0 0 100% 0);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+        clip-path: inset(0 0 -8% 0);
+      }
+    }
+    /* Subtle aurora drift: one slow, bounded loop over the hero band.
+       Paused when the document hides; collapsed by the reduced policy. */
+    @keyframes aurora-drift {
+      0% {
+        transform: translate3d(-1.2%, -0.8%, 0) scale(1);
+      }
+      50% {
+        transform: translate3d(1.2%, 1.2%, 0) scale(1.03);
+      }
+      100% {
+        transform: translate3d(-1.2%, -0.8%, 0) scale(1);
+      }
+    }
+    html[data-motion="full"] .g-aurora--drift {
+      animation: aurora-drift 36s ease-in-out infinite;
+      will-change: transform;
+    }
+    html[data-motion="full"] .rise {
+      animation: rise-in 640ms var(--ease-out) both;
+      animation-delay: var(--rise-delay, 0ms);
+    }
+    /* The orbit draws itself once on arrival (StarMark with `draw`). */
+    @keyframes shimmer {
+      from {
+        background-position: 200% 0;
+      }
+      to {
+        background-position: -200% 0;
+      }
+    }
+    @keyframes orbit-draw {
+      from {
+        stroke-dashoffset: 100;
+      }
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+    .star-draw circle,
+    .star-draw ellipse {
+      stroke-dasharray: 100;
+      stroke-dashoffset: 100;
+      animation: orbit-draw 900ms var(--ease-out) forwards;
+    }
+    .star-draw circle {
+      animation-delay: 120ms;
+    }
+    .star-draw ellipse {
+      animation-delay: 320ms;
+    }
+    /* Copy confirmation: the smallest acknowledgment that lands. */
+    .copy-flash {
+      animation: rise-in 200ms var(--ease-out) both;
+    }
+    /* Headline words arrive as set type, one beat apart (capped). */
+    html[data-motion="full"] .word {
+      display: inline-block;
+      animation: rise-in 560ms var(--ease-out) both;
+      animation-delay: calc(var(--w, 0) * 70ms + 80ms);
+      will-change: transform;
+    }
   }
-}
+  /* Citation chip awaiting its stamp animation context */
+  .stamp-cite {
+    display: inline-flex;
+  }
 
-/* ---------- public-site overrides for shared app components ---------- */
-.public-site .card {
-  background: var(--surface);
-  border-color: var(--line);
-}
-.public-site .input {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.public-site .input::placeholder {
-  color: var(--muted);
-}
-.public-site .input:focus {
-  border-color: var(--accent);
-}
-.public-site .label {
-  color: var(--ink);
-}
-.public-site .btn-secondary {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.public-site .btn-secondary:hover {
-  border-color: var(--muted);
-}
-.public-site .prose-stargazer h2,
-.public-site .prose-stargazer h3,
-.public-site .prose-stargazer strong {
-  color: var(--ink);
-}
-.public-site .shadow-card, .public-site [class*="shadow-card"] { box-shadow: none; } /* taste-skill-ignore shadow: app-side helper disabled on the public site */
-
-@layer components {
+  /* ---------- workspace (app) ---------- */
   .app-shell {
     display: flex;
     min-height: 100svh;
@@ -472,10 +963,10 @@
   }
   .app-title {
     font-family: var(--font-display);
-    font-size: 36px;
+    font-size: 34px;
     line-height: 1.15;
-    letter-spacing: -0.02em;
-    font-weight: 500;
+    letter-spacing: -0.025em;
+    font-weight: 600;
     color: var(--ink-app);
   }
   .app-subtitle {
@@ -493,9 +984,10 @@
   }
   .app-section-title {
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 19px;
     line-height: 28px;
-    font-weight: 500;
+    letter-spacing: -0.02em;
+    font-weight: 600;
     color: var(--ink-app);
   }
   .app-meta {
@@ -516,9 +1008,11 @@
   }
   .app-stat__value {
     margin-top: 12px;
+    font-family: var(--font-display);
     font-size: 28px;
     line-height: 32px;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink-app);
   }
@@ -559,11 +1053,12 @@
     border-top: 1px solid var(--line-app);
     color: var(--ink-soft-app);
     text-decoration: none;
-    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out);
   }
   a.app-list__row:hover {
     color: var(--ink-app);
   }
+  /* Entry numbers and citation markers: violet ticket stamps */
   .app-list__index,
   .citation-marker {
     display: inline-flex;
@@ -572,7 +1067,7 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(118, 87, 20, 0.24);
+    border: 1px solid rgba(70, 53, 184, 0.32);
     border-radius: 4px;
     background: var(--accent-soft);
     color: var(--accent-text);
@@ -599,8 +1094,8 @@
   }
   .app-empty {
     padding: 32px;
-    border: 1px dashed var(--line-app);
-    border-radius: 12px;
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--r-lg);
     text-align: center;
     font-size: 14px;
     line-height: 20px;
@@ -625,13 +1120,13 @@
     background: currentColor;
   }
   .status--ready {
-    color: #38754b;
+    color: var(--ok);
   }
   .status--failed {
-    color: #b42318;
+    color: var(--danger);
   }
   .status--pending {
-    color: #86580f;
+    color: var(--warn);
   }
   .status--neutral {
     color: var(--ink-muted-app);
@@ -658,10 +1153,10 @@
     color: var(--ink-soft-app);
   }
   .app-table tbody tr {
-    transition: background-color 160ms var(--ease-out);
+    transition: background-color var(--t-fast) var(--ease-out);
   }
   .app-table tbody tr:hover {
-    background: rgba(35, 36, 33, 0.025);
+    background: rgba(29, 33, 53, 0.03);
   }
   .app-tabs {
     display: flex;
@@ -671,7 +1166,7 @@
     gap: 4px;
     margin-top: 24px;
     padding: 4px;
-    border-radius: 10px;
+    border-radius: var(--r-lg);
     background: var(--surface-raised-app);
   }
   .app-tab {
@@ -681,12 +1176,12 @@
     justify-content: center;
     padding: 0 12px;
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--r-sm);
     text-decoration: none;
     font-size: 14px;
     font-weight: 500;
     color: var(--ink-soft-app);
-    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
   }
   .app-tab:hover {
     color: var(--ink-app);
@@ -695,23 +1190,25 @@
     border-color: var(--line-app);
     background: var(--surface-app);
     color: var(--ink-app);
-    box-shadow: 0 1px 2px rgba(23, 24, 22, 0.05);
+    box-shadow: 0 1px 2px rgba(16, 20, 46, 0.05);
   }
   .app-notice {
     margin-top: 16px;
     padding: 12px 16px;
     border: 1px solid var(--line-app);
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     font-size: 14px;
     line-height: 20px;
   }
+  /* The workspace rail: the night carries the navigation (a coloured rail) */
   .app-sidebar {
     position: relative;
     z-index: 20;
     width: 100%;
     flex-shrink: 0;
-    border-bottom: 1px solid var(--line-app);
-    background: #efeee9;
+    border-bottom: 1px solid var(--night-faint);
+    background: var(--night);
+    color: var(--night-ink);
   }
   .app-sidebar__mast {
     display: grid;
@@ -726,15 +1223,16 @@
     gap: 8px;
     text-decoration: none;
     font-family: var(--font-display);
-    font-size: 20px;
+    font-size: 19px;
     line-height: 28px;
-    font-weight: 500;
-    color: var(--ink-app);
+    letter-spacing: -0.02em;
+    font-weight: 600;
+    color: var(--night-ink);
   }
   .app-workspace {
     grid-column: 1 / -1;
     padding-top: 16px;
-    border-top: 1px solid var(--line-app);
+    border-top: 1px solid var(--night-faint);
   }
   .app-workspace__name {
     margin-top: 4px;
@@ -744,7 +1242,10 @@
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;
-    color: var(--ink-app);
+    color: var(--night-ink);
+  }
+  .app-sidebar .app-meta {
+    color: var(--night-soft);
   }
   .app-sidebar__drawer {
     display: none;
@@ -765,29 +1266,29 @@
     gap: 8px;
     padding: 0 12px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
     text-decoration: none;
     font-size: 14px;
     line-height: 20px;
     font-weight: 500;
-    color: var(--ink-soft-app);
-    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    color: var(--night-soft);
+    transition: background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
   }
   .app-nav__link:hover {
-    background: rgba(251, 250, 247, 0.64);
-    color: var(--ink-app);
+    background: rgba(238, 236, 223, 0.07);
+    color: var(--night-ink);
   }
   .app-nav__link[aria-current="page"] {
-    border-color: var(--line-app);
-    background: var(--surface-app);
-    color: var(--ink-app);
+    border-color: rgba(168, 157, 246, 0.42);
+    background: rgba(168, 157, 246, 0.12);
+    color: #ffffff;
   }
   .app-nav__marker {
     width: 4px;
     height: 4px;
     flex-shrink: 0;
     border-radius: 1px;
-    background: var(--accent-text);
+    background: var(--night-accent);
     opacity: 0;
   }
   .app-nav__link[aria-current="page"] .app-nav__marker {
@@ -796,7 +1297,7 @@
   .app-sidebar__footer {
     margin-top: 24px;
     padding-top: 12px;
-    border-top: 1px solid var(--line-app);
+    border-top: 1px solid var(--night-faint);
   }
   .app-sidebar__footer .app-nav__link {
     width: 100%;
@@ -812,7 +1313,7 @@
     width: 100%;
     flex-shrink: 0;
     border-bottom: 1px solid var(--line-app);
-    background: #f7f6f2;
+    background: var(--surface-raised-app);
   }
   .conversation-rail__header {
     padding: 16px;
@@ -826,10 +1327,10 @@
     position: relative;
     display: flex;
     align-items: center;
-    border-radius: 8px;
+    border-radius: var(--r-sm);
   }
   .conversation-item.is-active {
-    background: var(--surface-raised-app);
+    background: var(--accent-soft);
   }
   .conversation-item__open {
     min-width: 0;
@@ -844,14 +1345,25 @@
     color: var(--ink-soft-app);
   }
   .conversation-item.is-active .conversation-item__open {
-    color: var(--ink-app);
+    color: var(--accent-text);
     font-weight: 500;
   }
   .conversation-item__actions {
     display: none;
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
     flex-shrink: 0;
     gap: 4px;
-    padding-right: 8px;
+    padding: 2px 4px;
+    border-radius: var(--r-sm);
+    background: var(--surface-raised-app);
+    box-shadow: 0 0 0 4px var(--surface-raised-app);
+  }
+  .conversation-item.is-active .conversation-item__actions {
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 4px var(--accent-soft);
   }
   .conversation-item:hover .conversation-item__actions,
   .conversation-item:focus-within .conversation-item__actions {
@@ -892,23 +1404,25 @@
     font-family: var(--font-display);
     font-size: 20px;
     line-height: 28px;
+    letter-spacing: -0.02em;
+    font-weight: 600;
     color: var(--ink-app);
   }
   .answer-entry {
     width: 100%;
     padding: 24px;
     border: 1px solid var(--line-app);
-    border-radius: 12px;
+    border-radius: var(--r-lg);
     background: var(--surface-app);
   }
   .answer-entry--muted {
     background: transparent;
   }
   .answer-entry--insufficient {
-    border-color: #ddc58f;
+    border-color: #e3cf9a;
   }
   .answer-text {
-    font-size: 15px;
+    font-size: 15.5px;
     line-height: 26px;
     color: var(--ink-app);
   }
@@ -920,11 +1434,11 @@
     height: 20px;
     margin: 0 2px;
     vertical-align: super;
-    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out);
+    transition: background-color var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out);
   }
   .citation-marker:hover {
-    border-color: var(--accent-text);
-    background: #e6d5af;
+    border-color: var(--accent);
+    background: #d9d2f4;
   }
   .answer-sources {
     margin-top: 20px;
@@ -942,7 +1456,7 @@
     font-size: 12px;
     line-height: 16px;
     color: var(--ink-soft-app);
-    transition: color 160ms var(--ease-out);
+    transition: color var(--t-fast) var(--ease-out);
   }
   .answer-source:hover {
     color: var(--accent-text);
@@ -979,10 +1493,12 @@
   }
   .source-panel__excerpt {
     margin-top: 24px;
-    padding: 4px 0 4px 20px;
-    border-left: 2px solid var(--accent);
+    padding: 16px 20px;
+    border: 1px solid var(--line-app);
+    border-radius: var(--r-sm);
+    background: var(--surface-raised-app);
     white-space: pre-wrap;
-    font-family: var(--font-display);
+    font-family: var(--font-doc);
     font-size: 17px;
     line-height: 28px;
     color: var(--ink-soft-app);
@@ -1005,12 +1521,139 @@
   }
   .usage-figure {
     margin-top: 16px;
+    font-family: var(--font-display);
     font-size: 40px;
     line-height: 48px;
-    font-weight: 500;
+    font-weight: 600;
+    letter-spacing: -0.02em;
     font-variant-numeric: tabular-nums;
     color: var(--ink-app);
   }
+}
+
+  /* ---------- graphite observatory: signature pieces ---------- */
+  /* Mono eyebrow labels — the section datum. Short, uppercase, spaced;
+     scramble accents decode exactly these (never prose). */
+  .g-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .g-eyebrow::before {
+    content: "";
+    width: 20px;
+    height: 1px;
+    background: var(--accent);
+    opacity: 0.7;
+  }
+  /* The hero service selector (technique 3 + 9): plain HTML buttons whose
+     sliding pill is driven by the actual selection state; the WebGL scene
+     mirrors the same state by highlighting the matching satellite. */
+  .g-service-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .g-service-tab {
+    position: relative;
+    display: inline-flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 8px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 99px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+  }
+  .g-service-tab:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+  .g-service-tab:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .g-service-tab[aria-selected="true"] {
+    color: var(--ink);
+  }
+  .g-service-tab[aria-selected="true"]:not(:focus-visible) {
+    border-color: transparent;
+  }
+  /* The sliding selection pill, rendered by Motion inside the active tab. */
+  .g-service-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: 99px;
+    border: 1px solid var(--glass-border);
+    background: var(--accent-soft);
+    pointer-events: none;
+  }
+  /* Satellite datum dot: the small state echo of the scene's selection. */
+  .g-service-dot {
+    width: 6px;
+    height: 6px;
+    flex-shrink: 0;
+    border-radius: 1px;
+    background: var(--line-strong);
+    transition: background-color var(--t-fast) ease, box-shadow var(--t-fast) ease;
+  }
+  .g-service-tab[aria-selected="true"] .g-service-dot {
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent-soft);
+  }
+  .g-service-dot--ice {
+    background: var(--ice);
+    box-shadow: 0 0 8px var(--ice-soft);
+  }
+  /* The hero canvas shell: the scene never intercepts input; the selector
+     and copy above it stay the real interface (works without WebGL). On
+     narrow screens the scene recedes — the copy leads. */
+  .g-hero-canvas {
+    pointer-events: none;
+  }
+  @media (max-width: 1023px) {
+    .g-hero-canvas canvas {
+      opacity: 0.55;
+    }
+  }
+
+  /* ---------- display voice on every heading ----------
+   The print voice (Archivo, tight) leads headlines across the whole
+   project; the interface voice (Geist Sans) carries body and controls. */
+.public-site h1,
+.public-site h2,
+.app-site h1,
+.app-site h2,
+.app-site h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+  font-weight: 600;
+}
+
+/* The workspace rail is the night field: shared ghost controls restyled for it */
+.app-sidebar .btn-ghost {
+  color: var(--night-ink);
+}
+.app-sidebar .btn-ghost:hover {
+  background: rgba(238, 236, 223, 0.08);
+}
+
+.public-site .prose-stargazer p,
+.public-site .prose-stargazer li {
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 68ch;
 }
 
 @media (min-width: 1024px) {
@@ -1024,7 +1667,7 @@
     width: 256px;
     height: 100svh;
     flex-direction: column;
-    border-right: 1px solid var(--line-app);
+    border-right: 1px solid var(--night-faint);
     border-bottom: 0;
   }
   .app-sidebar__mast {
@@ -1081,8 +1724,8 @@
     margin-bottom: 24px;
   }
   .app-title {
-    font-size: 32px;
-    line-height: 40px;
+    font-size: 30px;
+    line-height: 38px;
   }
   .app-stat-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1113,22 +1756,4 @@
   .document-row {
     padding: 20px;
   }
-}
-
-/* ---------- workspace (app) display headings: Erode, brass stays the action ---------- */
-.app-site h1,
-.app-site h2,
-.app-site h3 {
-  font-family: var(--font-display);
-  letter-spacing: -0.02em;
-}
-.app-site h1 {
-  font-weight: 500;
-}
-
-.public-site .prose-stargazer p,
-.public-site .prose-stargazer li {
-  color: var(--muted);
-  line-height: 1.7;
-  max-width: 68ch;
 }

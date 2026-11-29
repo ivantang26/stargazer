@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { dict, type Locale } from "@/lib/i18n";
 import { getDb } from "@/lib/db";
 import { formatDateTime, pct } from "@/lib/util";
+import CountUp from "@/components/count-up";
 
 export default async function UsagePage() {
   const guard = await requireOrgContext("member");
@@ -46,7 +47,7 @@ export default async function UsagePage() {
         <section className="card app-card">
           <h2 className="app-section-title">{u.allowanceTitle}</h2>
           <p className="usage-figure">
-            {ent.used}
+            <CountUp value={ent.used} />
             <span className="text-xl text-ink-500"> / {ent.allowance}</span>
           </p>
           <div className="app-progress" role="progressbar" aria-valuenow={pct(ent.used, ent.allowance)} aria-valuemin={0} aria-valuemax={100}>
@@ -62,7 +63,7 @@ export default async function UsagePage() {
 
         <section className="card app-card">
           <h2 className="app-section-title">{u.concurrencyTitle}</h2>
-          <p className="usage-figure">{inFlight.n}<span className="text-xl text-ink-500"> / {ent.limits.concurrency}</span></p>
+          <p className="usage-figure"><CountUp value={inFlight.n} /><span className="text-xl text-ink-500"> / {ent.limits.concurrency}</span></p>
           <p className="app-meta mt-2">
             {u.concurrencyUsed} · {t.pricing.concurrencyLabel}
           </p>
